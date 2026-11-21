@@ -1,0 +1,49 @@
+<h2 mat-dialog-title>{{ (data.pocket ? 'pocket.editTitle' : 'pocket.newTitle') | translate }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" id="pocketform" (ngSubmit)="save()">
+    @if (!data.pocket) {
+      <mat-form-field>
+        <mat-label>{{ 'pocket.account' | translate }}</mat-label>
+        <mat-select formControlName="accountId">
+          @for (a of data.accounts; track a._id) {
+            <mat-option [value]="a._id">{{ a.name }} · {{ a.balance | money }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ 'pocket.pickAccount' | translate }}</mat-error>
+      </mat-form-field>
+    }
+    <mat-form-field
+      ><mat-label>{{ 'pocket.name' | translate }}</mat-label
+      ><input matInput formControlName="name" [placeholder]="'pocket.namePlaceholder' | translate"
+    /></mat-form-field>
+    <div class="row">
+      <mat-form-field class="em"
+        ><mat-label>{{ 'pocket.icon' | translate }}</mat-label
+        ><input matInput formControlName="icon" maxlength="4" placeholder="💡"
+      /></mat-form-field>
+      <mat-form-field
+        ><mat-label>{{ 'pocket.goal' | translate }}</mat-label
+        ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="goal"
+      /></mat-form-field>
+    </div>
+    @if (!data.pocket) {
+      <mat-form-field>
+        <mat-label>{{ 'pocket.initial' | translate }}</mat-label><span matTextPrefix>$&nbsp;</span>
+        <input matInput appMoney formControlName="amount" />
+        @if (tooMuch()) {
+          <mat-hint class="bad"
+            >{{ 'pocket.exceeds' | translate }} ({{ available() | money }})</mat-hint
+          >
+        } @else {
+          <mat-hint>{{ 'pocket.initialHint' | translate }}: {{ available() | money }}</mat-hint>
+        }
+      </mat-form-field>
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="pocketform" [disabled]="tooMuch()">
+    {{ 'common.save' | translate }}
+  </button>
+</mat-dialog-actions>

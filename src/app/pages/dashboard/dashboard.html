@@ -1,0 +1,149 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>{{ 'dash.hello' | translate: { name: firstName() } }} 👋</h1>
+      <p>{{ 'dash.subtitle' | translate: { month: monthLabel() } }}</p>
+    </div>
+  </div>
+
+  @if (d(); as d) {
+    <section class="hero">
+      <header>
+        <h2><mat-icon>account_balance</mat-icon> {{ 'dash.myAccounts' | translate }}</h2>
+        <a matButton class="all" routerLink="/cuentas">{{ 'dash.viewAccounts' | translate }}</a>
+      </header>
+
+      <div class="totals">
+        <div>
+          <span class="lbl">{{ 'dash.inAccounts' | translate }}</span><strong class="big num">{{
+            d.netWorth.available | money
+          }}</strong>
+        </div>
+        <div>
+          <span class="lbl">{{ 'pocket.inPockets' | translate }}</span><strong class="big num">{{
+            d.netWorth.inPockets | money
+          }}</strong>
+        </div>
+      </div>
+
+      <div class="tiles">
+        @for (a of d.netWorth.accounts; track a.id) {
+          <div class="tile">
+            <div class="top">
+              <span class="name">{{ a.name }}</span>
+              @if (a.inPockets > 0) {
+                <span class="pks" [title]="'pocket.inPockets' | translate"
+                  ><mat-icon>savings</mat-icon>{{ 'dash.pocketsShort' | translate }}
+                  <b class="num">{{ a.inPockets | money }}</b></span
+                >
+              }
+            </div>
+            <b class="num amt">{{ a.balance | money }}</b>
+          </div>
+        } @empty {
+          <p class="empty-hero">{{ 'dash.createFirstAccount' | translate }}</p>
+        }
+      </div>
+    </section>
+
+    <div class="grid cols-4">
+      <div class="card kpi">
+        <span class="muted">{{ 'common.income' | translate }}</span><b class="num income">{{
+          d.month.income | money
+        }}</b
+        ><mat-icon class="income">south_west</mat-icon>
+      </div>
+      <div class="card kpi">
+        <span class="muted">{{ 'common.expenses' | translate }}</span><b class="num expense">{{
+          d.month.expense | money
+        }}</b
+        ><mat-icon class="expense">north_east</mat-icon>
+      </div>
+      <div class="card kpi">
+        <span class="muted">{{ 'dash.monthBalance' | translate }}</span><b
+          class="num"
+          [class.income]="d.month.net >= 0"
+          [class.expense]="d.month.net < 0"
+          >{{ d.month.net | money }}</b
+        ><mat-icon>balance</mat-icon>
+      </div>
+      <div class="card kpi">
+        <span class="muted">{{ 'dash.savingsRate' | translate }}</span>
+        <b class="num">{{
+          d.month.savingsRatePercent === null ? '—' : d.month.savingsRatePercent + '%'
+        }}</b><mat-icon>savings</mat-icon>
+      </div>
+    </div>
+
+    <div class="grid cols-2">
+      <div class="card">
+        <h2><mat-icon>donut_large</mat-icon> {{ 'dash.whereMoney' | translate }}</h2>
+        @if (d.topExpenseCategories.length) {
+          <app-donut [slices]="slices()" [centerLabel]="'dash.top5' | translate" />
+        } @else {
+          <div class="empty">
+            <mat-icon>receipt_long</mat-icon>
+            <p>{{ 'dash.noExpenses' | translate }}</p>
+          </div>
+        }
+      </div>
+
+      <div class="card">
+        <h2><mat-icon>event_upcoming</mat-icon> {{ 'dash.upcoming' | translate }}</h2>
+        @for (u of d.upcomingRecurringExpenses; track u.id) {
+          <div class="row">
+            <div>
+              <b>{{ u.name }}</b>
+              <div class="muted small">{{ u.nextDueDate | ldate: 'EEE d MMM' }}</div>
+            </div>
+            <b class="num expense">{{ u.amount | money }}</b>
+          </div>
+        } @empty {
+          <div class="empty">
+            <mat-icon>task_alt</mat-icon>
+            <p>{{ 'dash.nothingDue' | translate }}</p>
+          </div>
+        }
+        <a matButton routerLink="/frecuentes">{{ 'dash.viewRecurring' | translate }}</a>
+      </div>
+
+      <div class="card">
+        <h2><mat-icon>credit_score</mat-icon> {{ 'dash.debts' | translate }}</h2>
+        <div class="debt">
+          <div>
+            <span class="muted">{{ 'dash.totalOwed' | translate }}</span><b
+              class="num expense big2"
+              >{{ d.debtsTotal | money }}</b
+            >
+          </div>
+          <div>
+            <span class="muted">{{ 'dash.monthlyMinimums' | translate }}</span><b
+              class="num big2"
+              >{{ d.debtsMinimumTotal | money }}</b
+            >
+          </div>
+        </div>
+        <a matButton routerLink="/deudas">{{ 'dash.manageDebts' | translate }}</a>
+      </div>
+
+      <div class="card">
+        <h2><mat-icon>speed</mat-icon> {{ 'dash.budgets' | translate }}</h2>
+        @for (b of d.budgetsExceeded; track b.categoryId) {
+          <div class="row">
+            <span
+              ><mat-icon class="expense sm">warning</mat-icon>
+              {{ 'dash.budgetExceeded' | translate: { name: b.name } }}</span
+            >
+            <b class="num expense">{{ b.spent | money }} / {{ b.budget | money }}</b>
+          </div>
+        } @empty {
+          <div class="empty">
+            <mat-icon>verified</mat-icon>
+            <p>{{ 'dash.noBudgetExceeded' | translate }} 🎉</p>
+          </div>
+        }
+        <a matButton routerLink="/categorias">{{ 'dash.configBudgets' | translate }}</a>
+      </div>
+    </div>
+  }
+</div>

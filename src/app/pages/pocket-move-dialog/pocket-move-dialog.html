@@ -1,0 +1,53 @@
+<h2 mat-dialog-title>
+  {{
+    (isDeposit ? 'pocket.depositTitle' : 'pocket.withdrawTitle')
+      | translate: { name: data.pocket.name }
+  }}
+</h2>
+<mat-dialog-content>
+  <p class="muted help">
+    {{
+      (isDeposit ? 'pocket.depositHelp' : 'pocket.withdrawHelp')
+        | translate: { account: data.account.name }
+    }}
+  </p>
+
+  <div class="balances">
+    <div [class.src]="isDeposit">
+      <span class="muted">{{ 'pocket.accountAvailable' | translate }}</span><b class="num">{{
+        data.account.balance | money
+      }}</b>
+    </div>
+    <mat-icon>{{ isDeposit ? 'arrow_forward' : 'arrow_back' }}</mat-icon>
+    <div [class.src]="!isDeposit">
+      <span class="muted">{{ 'pocket.inPocket' | translate }}</span><b class="num">{{
+        data.pocket.balance | money
+      }}</b>
+    </div>
+  </div>
+
+  <form [formGroup]="form" id="movform" (ngSubmit)="save()">
+    <mat-form-field>
+      <mat-label>{{ 'pocket.amount' | translate }}</mat-label><span matTextPrefix>$&nbsp;</span>
+      <input matInput appMoney formControlName="amount" />
+      @if (tooMuch()) {
+        <mat-hint class="bad">{{ 'pocket.exceeds' | translate }} ({{ max | money }})</mat-hint>
+      }
+    </mat-form-field>
+    <div class="quick">
+      <button matButton type="button" (click)="fillAll()" [disabled]="max <= 0">
+        {{ 'pocket.all' | translate }} ({{ max | money }})
+      </button>
+    </div>
+    <mat-form-field
+      ><mat-label>{{ 'pocket.note' | translate }}</mat-label
+      ><input matInput formControlName="note" maxlength="200"
+    /></mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="movform" [disabled]="saving() || tooMuch() || max <= 0">
+    {{ (isDeposit ? 'pocket.confirmDeposit' : 'pocket.confirmWithdraw') | translate }}
+  </button>
+</mat-dialog-actions>

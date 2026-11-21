@@ -1,0 +1,111 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>{{ 'profile.title' | translate }}</h1>
+      <p>{{ 'profile.subtitle' | translate }}</p>
+    </div>
+  </div>
+
+  <div class="grid cols-2">
+    <section class="card">
+      <h2><mat-icon>person</mat-icon> {{ 'profile.personal' | translate }}</h2>
+      <form [formGroup]="profileForm" (ngSubmit)="saveProfile()" class="col">
+        <mat-form-field
+          ><mat-label>{{ 'auth.name' | translate }}</mat-label
+          ><input matInput formControlName="name" autocomplete="name"
+        /></mat-form-field>
+        <mat-form-field
+          ><mat-label>{{ 'auth.email' | translate }}</mat-label
+          ><input matInput [value]="auth.user()?.email ?? ''" disabled />
+          <mat-hint>{{ 'profile.emailHint' | translate }}</mat-hint></mat-form-field
+        >
+        <div class="actions">
+          <button
+            matButton="filled"
+            [disabled]="profileForm.invalid || profileForm.pristine || savingProfile()"
+          >
+            {{ 'common.save' | translate }}
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2><mat-icon>language</mat-icon> {{ 'profile.preferences' | translate }}</h2>
+      <div class="col">
+        <mat-form-field>
+          <mat-label>{{ 'profile.language' | translate }}</mat-label>
+          <mat-select [value]="i18n.lang()" (selectionChange)="changeLanguage($event.value)">
+            @for (l of langs; track l.code) {
+              <mat-option [value]="l.code">{{ l.flag }} {{ l.label }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ 'profile.languageHint' | translate }}</mat-hint>
+        </mat-form-field>
+        <mat-form-field>
+          <mat-label>{{ 'profile.currency' | translate }}</mat-label>
+          <mat-select [value]="i18n.currency()" (selectionChange)="changeCurrency($event.value)">
+            @for (c of currencies(); track c.code) {
+              <mat-option [value]="c.code">{{ c.code }} · {{ c.name }}</mat-option>
+            }
+          </mat-select>
+          <mat-hint>{{ 'profile.currencyHint' | translate }}</mat-hint>
+        </mat-form-field>
+      </div>
+    </section>
+  </div>
+
+  <section class="card narrow">
+    <h2><mat-icon>lock</mat-icon> {{ 'profile.changePassword' | translate }}</h2>
+    <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" class="col">
+      <mat-form-field>
+        <mat-label>{{ 'profile.currentPassword' | translate }}</mat-label>
+        <input
+          matInput
+          [type]="show() ? 'text' : 'password'"
+          formControlName="currentPassword"
+          autocomplete="current-password"
+        />
+        <button
+          type="button"
+          matSuffix
+          class="eye"
+          (click)="show.set(!show())"
+          [attr.aria-label]="'auth.togglePassword' | translate"
+        >
+          <mat-icon>{{ show() ? 'visibility_off' : 'visibility' }}</mat-icon>
+        </button>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>{{ 'profile.newPassword' | translate }}</mat-label>
+        <input
+          matInput
+          [type]="show() ? 'text' : 'password'"
+          formControlName="newPassword"
+          autocomplete="new-password"
+        />
+      </mat-form-field>
+      <app-password-rules [password]="newPw()" />
+      <mat-form-field>
+        <mat-label>{{ 'profile.confirmPassword' | translate }}</mat-label>
+        <input
+          matInput
+          [type]="show() ? 'text' : 'password'"
+          formControlName="confirm"
+          autocomplete="new-password"
+        />
+        @if (passwordForm.hasError('mismatch') && passwordForm.controls.confirm.dirty) {
+          <mat-hint class="bad">{{ 'profile.mismatch' | translate }}</mat-hint>
+        }
+      </mat-form-field>
+      @if (passwordError()) {
+        <div class="error" role="alert">{{ passwordError() }}</div>
+      }
+      <div class="actions">
+        <button matButton="filled" [disabled]="passwordForm.invalid || savingPassword()">
+          {{ 'profile.updatePassword' | translate }}
+        </button>
+      </div>
+    </form>
+  </section>
+</div>

@@ -1,0 +1,13 @@
+.toggle {
+  width: 100%;
+}
+.toggle ::ng-deep .mat-button-toggle {
+  flex: 1;
+}
+.note {
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+.bad {
+  color: var(--expense);
+}

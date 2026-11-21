@@ -1,0 +1,70 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>{{ 'cat.title' | translate }}</h1>
+      <p>{{ 'cat.subtitle' | translate }}</p>
+    </div>
+    <button matButton="filled" (click)="open()">
+      <mat-icon>add</mat-icon> {{ 'cat.new' | translate }}
+    </button>
+  </div>
+  <div class="grid cols-2">
+    @for (g of groups(); track g.type) {
+      <section class="card">
+        <h2>
+          <mat-icon [class]="g.type">{{
+            g.type === 'expense' ? 'north_east' : 'south_west'
+          }}</mat-icon>
+          {{ (g.type === 'expense' ? 'common.expenses' : 'common.income') | translate }}
+        </h2>
+        @for (c of g.items; track c._id) {
+          <div class="cat">
+            <span class="em">{{ c.icon || '•' }}</span>
+            <div class="main">
+              <b>{{ c.name }}</b>
+              @if (budget(c); as b) {
+                <div class="progress-track">
+                  <span
+                    [style.width.%]="min100(b.percentUsed)"
+                    [style.background]="
+                      b.exceeded ? 'var(--expense)' : b.percentUsed > 80 ? 'var(--warn)' : null
+                    "
+                  ></span>
+                </div>
+                <small class="muted num"
+                  >{{ b.spent | money }} {{ 'cat.of' | translate }} {{ b.budget | money }} ·
+                  @if (b.exceeded) {
+                    {{ 'cat.exceeded' | translate }}
+                  } @else {
+                    {{ 'cat.remaining' | translate }} {{ b.remaining | money }}
+                  }
+                </small>
+              } @else if (c.monthlyBudget) {
+                <small class="muted num"
+                  >{{ 'cat.budget' | translate }} {{ c.monthlyBudget | money }}</small
+                >
+              }
+            </div>
+            <button
+              matIconButton
+              [matMenuTriggerFor]="m"
+              [attr.aria-label]="'common.actions' | translate"
+            >
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #m="matMenu">
+              <button mat-menu-item (click)="open(c)">
+                <mat-icon>edit</mat-icon> {{ 'common.edit' | translate }}
+              </button>
+              <button mat-menu-item (click)="remove(c)">
+                <mat-icon>delete</mat-icon> {{ 'common.delete' | translate }}
+              </button>
+            </mat-menu>
+          </div>
+        } @empty {
+          <p class="muted">{{ 'cat.none' | translate }}</p>
+        }
+      </section>
+    }
+  </div>
+</div>

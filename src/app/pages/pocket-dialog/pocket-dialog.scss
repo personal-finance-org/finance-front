@@ -1,0 +1,15 @@
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.row {
+  display: flex;
+  gap: 12px;
+}
+.row .em {
+  flex: 0 0 120px;
+}
+.bad {
+  color: var(--expense);
+}

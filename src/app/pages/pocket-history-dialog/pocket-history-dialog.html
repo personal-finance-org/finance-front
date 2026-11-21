@@ -1,0 +1,37 @@
+<h2 mat-dialog-title>{{ 'pocket.historyTitle' | translate: { name: pocket.name } }}</h2>
+<mat-dialog-content>
+  @for (m of items(); track m._id) {
+    <div class="mv">
+      <span class="ico" [class.out]="isOut(m)"
+        ><mat-icon>{{ isOut(m) ? 'north_east' : 'south_west' }}</mat-icon></span
+      >
+      <div class="main">
+        <b>{{ 'pocket.type_' + m.type | translate }}</b>
+        <span class="muted small"
+          >{{ m.date | ldate: 'd MMM y' }}
+          @if (m.note) {
+            · {{ m.note }}
+          }
+        </span>
+      </div>
+      <div class="amt">
+        <b class="num" [class.income]="!isOut(m)" [class.expense]="isOut(m)"
+          >{{ isOut(m) ? '−' : '+' }}{{ m.amount | money }}</b
+        >
+        <span class="muted small num"
+          >{{ 'pocket.balanceAfter' | translate }}: {{ m.balanceAfter | money }}</span
+        >
+      </div>
+    </div>
+  } @empty {
+    <div class="empty">
+      <mat-icon>history</mat-icon>
+      <p>{{ 'pocket.noHistory' | translate }}</p>
+    </div>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions"
+  ><button matButton (click)="ref.close()">
+    {{ 'common.close' | translate }}
+  </button></mat-dialog-actions
+>

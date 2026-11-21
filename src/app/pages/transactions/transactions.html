@@ -1,0 +1,133 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>{{ 'tx.title' | translate }}</h1>
+      <p>{{ 'tx.subtitle' | translate }}</p>
+    </div>
+    <button matButton="filled" (click)="open()">
+      <mat-icon>add</mat-icon> {{ 'common.new' | translate }}
+    </button>
+  </div>
+
+  <form class="card filters" [formGroup]="filters">
+    <mat-form-field class="grow"
+      ><mat-label>{{ 'tx.search' | translate }}</mat-label
+      ><input
+        matInput
+        formControlName="search"
+        [placeholder]="'tx.searchPlaceholder' | translate"
+      /><mat-icon matSuffix>search</mat-icon></mat-form-field
+    >
+    <mat-form-field
+      ><mat-label>{{ 'tx.type' | translate }}</mat-label>
+      <mat-select formControlName="type"
+        ><mat-option value="">{{ 'common.allM' | translate }}</mat-option
+        ><mat-option value="expense">{{ 'common.expenses' | translate }}</mat-option
+        ><mat-option value="income">{{ 'common.income' | translate }}</mat-option
+        ><mat-option value="transfer">{{ 'tx.transfers' | translate }}</mat-option></mat-select
+      ></mat-form-field
+    >
+    <mat-form-field
+      ><mat-label>{{ 'tx.kind' | translate }}</mat-label>
+      <mat-select formControlName="kind"
+        ><mat-option value="">{{ 'common.allF' | translate }}</mat-option
+        ><mat-option value="daily">{{ 'tx.kindDaily' | translate }}</mat-option
+        ><mat-option value="recurring">{{ 'tx.kindRecurring' | translate }}</mat-option
+        ><mat-option value="debt_payment">{{ 'tx.kindDebt' | translate }}</mat-option></mat-select
+      ></mat-form-field
+    >
+    <mat-form-field
+      ><mat-label>{{ 'tx.account' | translate }}</mat-label>
+      <mat-select formControlName="accountId"
+        ><mat-option value="">{{ 'common.allF' | translate }}</mat-option>
+        @for (a of accounts(); track a._id) {
+          <mat-option [value]="a._id">{{ a.name }}</mat-option>
+        }
+      </mat-select></mat-form-field
+    >
+    <mat-form-field
+      ><mat-label>{{ 'tx.category' | translate }}</mat-label>
+      <mat-select formControlName="categoryId"
+        ><mat-option value="">{{ 'common.allF' | translate }}</mat-option>
+        @for (c of categories(); track c._id) {
+          <mat-option [value]="c._id">{{ c.icon }} {{ c.name }}</mat-option>
+        }
+      </mat-select></mat-form-field
+    >
+    <app-date-field [label]="'tx.from' | translate" formControlName="from" clearable />
+    <app-date-field [label]="'tx.to' | translate" formControlName="to" clearable />
+    <button matButton type="button" (click)="clear()">
+      <mat-icon>filter_alt_off</mat-icon> {{ 'common.clear' | translate }}
+    </button>
+  </form>
+
+  <div class="card list">
+    @for (g of groups(); track g.key) {
+      <div class="day">
+        <span>{{ g.day | ldate: 'EEEE d MMMM' }}</span><span class="num muted">{{
+          g.total | money
+        }}</span>
+      </div>
+      @for (t of g.items; track t._id) {
+        <div class="tx">
+          <span class="ico" [class]="t.type"
+            ><mat-icon>{{ icon(t) }}</mat-icon></span
+          >
+          <div class="main">
+            <b>{{ t.description || t.categoryId?.name || ('tx.typeTransfer' | translate) }}</b>
+            <div class="meta muted">
+              @if (t.type === 'transfer') {
+                {{ t.accountId.name }} → {{ t.toAccountId?.name }}
+              } @else {
+                {{ t.categoryId?.icon }} {{ t.categoryId?.name }} · {{ t.accountId.name }}
+              }
+              @if (t.pocketId) {
+                <span class="chip pk">{{ t.pocketId.icon || '👛' }} {{ t.pocketId.name }}</span>
+              }
+              @if (t.kind && t.kind !== 'daily') {
+                <span class="chip">{{ 'kind.' + t.kind | translate }}</span>
+              }
+              @for (tag of t.tags; track tag) {
+                <span class="chip">#{{ tag }}</span>
+              }
+            </div>
+          </div>
+          <b class="num amount" [class]="t.type"
+            >{{ t.type === 'expense' ? '−' : t.type === 'income' ? '+' : ''
+            }}{{ t.amount | money }}</b
+          >
+          <button
+            matIconButton
+            [matMenuTriggerFor]="m"
+            [attr.aria-label]="'common.actions' | translate"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #m="matMenu">
+            <button mat-menu-item (click)="open(t)">
+              <mat-icon>edit</mat-icon> {{ 'common.edit' | translate }}
+            </button>
+            <button mat-menu-item (click)="remove(t)">
+              <mat-icon>delete</mat-icon> {{ 'common.delete' | translate }}
+            </button>
+          </mat-menu>
+        </div>
+      }
+    } @empty {
+      @if (!loading()) {
+        <div class="empty">
+          <mat-icon>search_off</mat-icon>
+          <p>{{ 'tx.noResults' | translate }}</p>
+        </div>
+      }
+    }
+  </div>
+
+  <mat-paginator
+    [length]="page()?.meta?.total ?? 0"
+    [pageSize]="pageSize()"
+    [pageIndex]="pageIndex()"
+    [pageSizeOptions]="[10, 20, 50]"
+    (page)="onPage($event)"
+  />
+</div>

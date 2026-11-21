@@ -12,7 +12,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { map } from 'rxjs';
 import { Auth } from '../core/auth';
 import { Refresh } from '../core/refresh';
-import { TransactionDialog } from '../pages/transaction-dialog';
+import { TransactionDialog } from '../pages/transaction-dialog/transaction-dialog';
 import { InstallButton } from '../shared/install-button';
 
 @Component({

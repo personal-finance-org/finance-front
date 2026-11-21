@@ -1,0 +1,110 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>{{ 'debt.title' | translate }}</h1>
+      <p>{{ 'debt.subtitle' | translate }}</p>
+    </div>
+    <button matButton="filled" (click)="open()">
+      <mat-icon>add</mat-icon> {{ 'debt.new' | translate }}
+    </button>
+  </div>
+
+  @if (data(); as d) {
+    <div class="grid cols-3">
+      <div class="card k">
+        <span class="muted">{{ 'debt.totalOwed' | translate }}</span><b class="num expense">{{
+          d.summary.totalOwed | money
+        }}</b
+        ><small class="muted">{{
+          'debt.activeCount' | translate: { count: d.summary.activeDebts }
+        }}</small>
+      </div>
+      <div class="card k">
+        <span class="muted">{{ 'debt.sumMinimums' | translate }}</span><b class="num">{{
+          d.summary.totalMinimumPayments | money
+        }}</b
+        ><small class="muted">{{ 'debt.perMonth' | translate }}</small>
+      </div>
+      <div class="card k">
+        <span class="muted">{{ 'debt.pendingMinimums' | translate }}</span>
+        <b class="num" [class.income]="d.summary.minimumStillPendingThisMonth === 0">{{
+          d.summary.minimumStillPendingThisMonth | money
+        }}</b>
+        <small class="muted">{{
+          (d.summary.minimumStillPendingThisMonth === 0 ? 'debt.allUpToDate' : 'debt.stillToPay')
+            | translate
+        }}</small>
+      </div>
+    </div>
+  }
+
+  <mat-button-toggle-group
+    [value]="status()"
+    (change)="status.set($event.value); load()"
+    hideSingleSelectionIndicator
+    [attr.aria-label]="'debt.filter' | translate"
+  >
+    <mat-button-toggle value="active">{{
+      'debt.filterActive' | translate
+    }}</mat-button-toggle><mat-button-toggle value="paid">{{
+      'debt.filterPaid' | translate
+    }}</mat-button-toggle
+    ><mat-button-toggle value="">{{ 'common.allF' | translate }}</mat-button-toggle>
+  </mat-button-toggle-group>
+
+  <div class="grid cols-3">
+    @for (x of data()?.items ?? []; track x._id) {
+      <a class="card debt" [routerLink]="['/deudas', x._id]">
+        <header>
+          <span class="ico"
+            ><mat-icon>{{ icons[x.type] }}</mat-icon></span
+          >
+          <div class="t">
+            <b>{{ x.name }}</b><span class="muted"
+              >{{ x.creditor }}
+              @if (x.reference) {
+                · {{ x.reference }}
+              }
+            </span>
+          </div>
+          @if (x.status === 'paid') {
+            <span class="chip ok">{{ 'debt.paidChip' | translate }}</span>
+          }
+        </header>
+        <div class="bal">
+          <strong class="num">{{ x.currentBalance | money }}</strong><span class="muted"
+            >{{ 'cat.of' | translate }} {{ x.originalAmount | money }}</span
+          >
+        </div>
+        <div class="progress-track"><span [style.width.%]="x.progressPercent"></span></div>
+        <div class="foot muted">
+          <span>{{ 'debt.paidPct' | translate: { pct: x.progressPercent } }}</span>
+          @if (x.status === 'active' && x.minimumPayment) {
+            <span
+              class="chip"
+              [class.ok]="x.minimumPaidThisMonth"
+              [class.warn]="!x.minimumPaidThisMonth"
+            >
+              @if (x.minimumPaidThisMonth) {
+                {{ 'debt.minPaid' | translate }}
+              } @else {
+                {{ 'debt.minimumShort' | translate }} {{ x.minimumPayment | money }}
+              }
+            </span>
+          }
+        </div>
+        @if (x.status === 'active' && x.nextDueDate) {
+          <small class="muted"
+            ><mat-icon class="sm">event</mat-icon> {{ 'debt.dueOn' | translate }}
+            {{ x.nextDueDate | ldate: 'd MMM' }}</small
+          >
+        }
+      </a>
+    } @empty {
+      <div class="card empty">
+        <mat-icon>celebration</mat-icon>
+        <p>{{ 'debt.empty' | translate }}</p>
+      </div>
+    }
+  </div>
+</div>
