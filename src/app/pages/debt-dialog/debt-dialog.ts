@@ -6,11 +6,11 @@ import { MatFormField, MatHint, MatLabel, MatPrefix, MatSuffix } from '@angular/
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Api } from '../../core/api';
-import { DEBT_TYPES } from '../../core/format';
-import { Debt, DebtType } from '../../core/models';
-import { Notify } from '../../core/notify';
-import { MoneyInput } from '../../shared/money-input';
+import { Api } from '../../core/services/api';
+import { DEBT_TYPES } from '../../core/utils/constants';
+import { Debt, DebtType } from '../../core/models/models';
+import { Notify } from '../../core/services/notify';
+import { MoneyInput } from '../../shared/money-input/money-input';
 
 @Component({
   selector: 'app-debt-dialog',

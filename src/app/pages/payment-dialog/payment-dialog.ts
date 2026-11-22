@@ -6,14 +6,15 @@ import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field'
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Api } from '../../core/api';
-import { dateToIso, MoneyPipe, todayStr } from '../../core/format';
-import { Account, Debt } from '../../core/models';
-import { parseSource } from '../../core/source';
-import { Notify } from '../../core/notify';
-import { DateField } from '../../shared/date-field';
-import { MoneyInput } from '../../shared/money-input';
-import { SourceField } from '../../shared/source-field';
+import { Api } from '../../core/services/api';
+import { dateToIso, todayStr } from '../../core/utils/date';
+import { MoneyPipe } from '../../core/pipes/money.pipe';
+import { Account, Debt } from '../../core/models/models';
+import { parseSource } from '../../core/utils/source';
+import { Notify } from '../../core/services/notify';
+import { DateField } from '../../shared/date-field/date-field';
+import { MoneyInput } from '../../shared/money-input/money-input';
+import { SourceField } from '../../shared/source-field/source-field';
 
 /** Registrar uno o varios abonos. */
 @Component({

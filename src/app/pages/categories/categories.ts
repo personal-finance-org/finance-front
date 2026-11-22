@@ -4,12 +4,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Api } from '../../core/api';
-import { MoneyPipe } from '../../core/format';
-import { BudgetRow, Category } from '../../core/models';
-import { Notify } from '../../core/notify';
-import { Refresh } from '../../core/refresh';
-import { confirm } from '../../shared/confirm-dialog';
+import { Api } from '../../core/services/api';
+import { MoneyPipe } from '../../core/pipes/money.pipe';
+import { BudgetRow, Category } from '../../core/models/models';
+import { Notify } from '../../core/services/notify';
+import { Refresh } from '../../core/services/refresh';
+import { confirm } from '../../shared/confirm-dialog/confirm-dialog';
 import { CategoryDialog } from '../category-dialog/category-dialog';
 
 @Component({

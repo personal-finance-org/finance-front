@@ -1,0 +1,25 @@
+<mat-form-field>
+  <mat-label>{{ label() }}</mat-label>
+  <input
+    matInput
+    readonly
+    [placeholder]="'common.datePlaceholder' | translate"
+    [matDatepicker]="picker"
+    [formControl]="ctrl"
+    (click)="picker.open()"
+    (blur)="touched()"
+  />
+  @if (clearable() && ctrl.value) {
+    <button
+      matIconButton
+      matSuffix
+      type="button"
+      (click)="clear($event)"
+      [attr.aria-label]="'common.clearDate' | translate"
+    >
+      <mat-icon>close</mat-icon>
+    </button>
+  }
+  <mat-datepicker-toggle matIconSuffix [for]="picker" />
+  <mat-datepicker #picker />
+</mat-form-field>

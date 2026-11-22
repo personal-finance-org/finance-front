@@ -6,12 +6,12 @@ import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field'
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
-import { Auth } from '../../core/auth';
-import { I18n, LANGS, Lang } from '../../core/i18n';
-import { Notify } from '../../core/notify';
-import { passwordChecks, strongPassword } from '../../core/password';
-import { InstallButton } from '../../shared/install-button';
-import { PasswordRules } from '../../shared/password-rules';
+import { Auth } from '../../core/services/auth';
+import { I18n, LANGS, Lang } from '../../core/i18n/i18n';
+import { Notify } from '../../core/services/notify';
+import { passwordChecks, strongPassword } from '../../core/utils/password';
+import { InstallButton } from '../../shared/install-button/install-button';
+import { PasswordRules } from '../../shared/password-rules/password-rules';
 
 @Component({
   selector: 'app-login',

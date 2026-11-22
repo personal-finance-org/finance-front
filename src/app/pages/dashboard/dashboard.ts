@@ -3,13 +3,15 @@ import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Api } from '../../core/api';
-import { Auth } from '../../core/auth';
-import { LocalDatePipe, MoneyPipe, monthName } from '../../core/format';
-import { I18n } from '../../core/i18n';
-import { Dashboard } from '../../core/models';
-import { Refresh } from '../../core/refresh';
-import { Donut } from '../../shared/charts';
+import { Api } from '../../core/services/api';
+import { Auth } from '../../core/services/auth';
+import { LocalDatePipe } from '../../core/pipes/local-date.pipe';
+import { MoneyPipe } from '../../core/pipes/money.pipe';
+import { monthName } from '../../core/utils/date';
+import { I18n } from '../../core/i18n/i18n';
+import { Dashboard } from '../../core/models/models';
+import { Refresh } from '../../core/services/refresh';
+import { Donut } from '../../shared/donut/donut';
 
 @Component({
   selector: 'app-dashboard',

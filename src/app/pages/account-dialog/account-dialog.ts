@@ -7,11 +7,11 @@ import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field'
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Api } from '../../core/api';
-import { ACCOUNT_TYPES } from '../../core/format';
-import { Account, AccountType } from '../../core/models';
-import { Notify } from '../../core/notify';
-import { MoneyInput } from '../../shared/money-input';
+import { Api } from '../../core/services/api';
+import { ACCOUNT_TYPES } from '../../core/utils/constants';
+import { Account, AccountType } from '../../core/models/models';
+import { Notify } from '../../core/services/notify';
+import { MoneyInput } from '../../shared/money-input/money-input';
 
 @Component({
   selector: 'app-account-dialog',

@@ -5,10 +5,12 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Api } from '../../core/api';
-import { DEBT_ICONS, LocalDatePipe, MoneyPipe } from '../../core/format';
-import { DebtsResponse } from '../../core/models';
-import { Refresh } from '../../core/refresh';
+import { Api } from '../../core/services/api';
+import { DEBT_ICONS } from '../../core/utils/constants';
+import { LocalDatePipe } from '../../core/pipes/local-date.pipe';
+import { MoneyPipe } from '../../core/pipes/money.pipe';
+import { DebtsResponse } from '../../core/models/models';
+import { Refresh } from '../../core/services/refresh';
 import { DebtDialog } from '../debt-dialog/debt-dialog';
 
 @Component({

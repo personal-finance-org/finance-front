@@ -3,9 +3,10 @@ import { MatButton } from '@angular/material/button';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Api } from '../../core/api';
-import { LocalDatePipe, MoneyPipe } from '../../core/format';
-import { Pocket, PocketMovement } from '../../core/models';
+import { Api } from '../../core/services/api';
+import { LocalDatePipe } from '../../core/pipes/local-date.pipe';
+import { MoneyPipe } from '../../core/pipes/money.pipe';
+import { Pocket, PocketMovement } from '../../core/models/models';
 
 @Component({
   selector: 'app-pocket-history-dialog',

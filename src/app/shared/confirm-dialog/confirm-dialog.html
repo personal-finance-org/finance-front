@@ -1,0 +1,13 @@
+<h2 mat-dialog-title>{{ data.title | translate: data.params }}</h2>
+<mat-dialog-content>{{ data.message | translate: data.params }}</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close(false)">{{ 'common.cancel' | translate }}</button>
+  <button
+    matButton="filled"
+    [style.--mat-button-filled-container-color]="data.danger ? 'var(--expense)' : null"
+    [style.--mat-button-filled-label-text-color]="data.danger ? '#fff' : null"
+    (click)="ref.close(true)"
+  >
+    {{ data.confirm ?? 'common.accept' | translate }}
+  </button>
+</mat-dialog-actions>

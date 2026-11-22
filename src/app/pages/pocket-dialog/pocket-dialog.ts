@@ -7,11 +7,11 @@ import { MatError, MatFormField, MatHint, MatLabel, MatPrefix } from '@angular/m
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Api } from '../../core/api';
-import { MoneyPipe } from '../../core/format';
-import { Account, Pocket } from '../../core/models';
-import { Notify } from '../../core/notify';
-import { MoneyInput } from '../../shared/money-input';
+import { Api } from '../../core/services/api';
+import { MoneyPipe } from '../../core/pipes/money.pipe';
+import { Account, Pocket } from '../../core/models/models';
+import { Notify } from '../../core/services/notify';
+import { MoneyInput } from '../../shared/money-input/money-input';
 
 export interface PocketDialogData { pocket?: Pocket; accountId?: string; accounts: Account[]; }
 

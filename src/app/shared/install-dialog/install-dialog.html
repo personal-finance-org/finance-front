@@ -1,0 +1,27 @@
+<h2 mat-dialog-title>{{ 'pwa.title' | translate }}</h2>
+<mat-dialog-content>
+  <p class="intro">{{ 'pwa.intro' | translate }}</p>
+
+  @if (!pwa.secure) {
+    <div class="warn"><mat-icon>lock</mat-icon>{{ 'pwa.needsHttps' | translate }}</div>
+  }
+
+  @if (pwa.canPrompt()) {
+    <button matButton="filled" class="now" (click)="install()">
+      <mat-icon>install_mobile</mat-icon> {{ 'pwa.installNow' | translate }}
+    </button>
+    <p class="or">{{ 'pwa.orManual' | translate }}</p>
+  }
+
+  <ol>
+    @for (k of steps; track k) {
+      <li>{{ k | translate }}</li>
+    }
+  </ol>
+  @if (pwa.platform === 'ios') {
+    <p class="note"><mat-icon>info</mat-icon>{{ 'pwa.iosNote' | translate }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.close' | translate }}</button>
+</mat-dialog-actions>

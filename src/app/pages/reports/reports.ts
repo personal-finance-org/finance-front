@@ -2,12 +2,14 @@ import { Component, computed, effect, inject, signal, untracked } from '@angular
 import { MatIconButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Api } from '../../core/api';
-import { currentMonth, MoneyPipe, monthName, shiftMonth, shortMonth } from '../../core/format';
-import { I18n } from '../../core/i18n';
-import { HistoryReport, MonthlyReport } from '../../core/models';
-import { Refresh } from '../../core/refresh';
-import { Bars, Donut } from '../../shared/charts';
+import { Api } from '../../core/services/api';
+import { currentMonth, monthName, shiftMonth, shortMonth } from '../../core/utils/date';
+import { MoneyPipe } from '../../core/pipes/money.pipe';
+import { I18n } from '../../core/i18n/i18n';
+import { HistoryReport, MonthlyReport } from '../../core/models/models';
+import { Refresh } from '../../core/services/refresh';
+import { Bars } from '../../shared/bars/bars';
+import { Donut } from '../../shared/donut/donut';
 
 @Component({
   selector: 'app-reports',

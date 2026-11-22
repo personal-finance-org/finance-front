@@ -7,11 +7,11 @@ import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Auth } from '../../core/auth';
-import { CURRENCIES, I18n, LANGS } from '../../core/i18n';
-import { Notify } from '../../core/notify';
-import { strongPassword } from '../../core/password';
-import { PasswordRules } from '../../shared/password-rules';
+import { Auth } from '../../core/services/auth';
+import { CURRENCIES, I18n, LANGS } from '../../core/i18n/i18n';
+import { Notify } from '../../core/services/notify';
+import { strongPassword } from '../../core/utils/password';
+import { PasswordRules } from '../../shared/password-rules/password-rules';
 
 const sameAsNew = (g: AbstractControl): ValidationErrors | null =>
   g.get('newPassword')?.value === g.get('confirm')?.value ? null : { mismatch: true };

@@ -6,10 +6,10 @@ import { MatFormField, MatHint, MatLabel, MatPrefix } from '@angular/material/fo
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
-import { Api } from '../../core/api';
-import { Category } from '../../core/models';
-import { Notify } from '../../core/notify';
-import { MoneyInput } from '../../shared/money-input';
+import { Api } from '../../core/services/api';
+import { Category } from '../../core/models/models';
+import { Notify } from '../../core/services/notify';
+import { MoneyInput } from '../../shared/money-input/money-input';
 
 @Component({
   selector: 'app-category-dialog',
