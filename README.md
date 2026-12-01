@@ -9,6 +9,8 @@ Interfaz de la API de finanzas personales (`../finanzas`). Angular 22 con **sign
 
 ## Arranque
 
+Lo más fácil: `./dev.sh` en la carpeta de arriba levanta Mongo + API + UI (ver `../README.md`). A mano:
+
 ```bash
 # 1) Backend (en ../finanzas)
 npm run mongo:start && npm run start:dev
@@ -30,8 +32,8 @@ npm run build                # producción en dist/
 | `/cuentas` | Cuentas con su saldo **disponible** y, dentro de cada una, sus **bolsillos** (plata apartada): crear/editar, meter y sacar plata, historial y meta de ahorro. Los gastos, abonos a deudas y pagos de gastos frecuentes se pueden pagar **directo desde un bolsillo** (el selector "Pagado desde" agrupa cada cuenta con sus bolsillos). Transferir entre cuentas, archivar, eliminar |
 | `/categorias` | Categorías de gasto/ingreso con presupuesto mensual y barra de consumo |
 | `/frecuentes` | Gastos frecuentes con estado (vencido / por vencer / al día), pausar y **registrar pago** |
-| `/deudas` | Resumen de deudas, mínimos pendientes del mes, tarjetas con progreso |
-| `/deudas/:id` | Detalle: dónde está la deuda, progreso, mínimo, vencimiento, meses estimados, historial de **abonos** (uno o varios, con o sin bolsillo) |
+| `/deudas` | Resumen de deudas, mínimos pendientes del mes, tarjetas con progreso y botón **"Agregar gasto"** en cada una (sin entrar al detalle) |
+| `/deudas/:id` | Detalle: dónde está la deuda, progreso, mínimo, vencimiento, meses estimados. **Agregar gasto** (otra compra con la tarjeta: el saldo sube) y **abonos** (uno o varios, con o sin bolsillo). El historial de movimientos muestra los dos |
 | `/reportes` | Selector de mes, serie diaria, categorías, tipo de gasto, cuentas, presupuestos e histórico de 12 meses |
 
 ## PWA: instalar como app

@@ -12,6 +12,7 @@ import { Debt, DebtPayment } from '../../core/models/models';
 import { Notify } from '../../core/services/notify';
 import { Refresh } from '../../core/services/refresh';
 import { confirm } from '../../shared/confirm-dialog/confirm-dialog';
+import { ChargeDialog } from '../charge-dialog/charge-dialog';
 import { DebtDialog } from '../debt-dialog/debt-dialog';
 import { PaymentDialog } from '../payment-dialog/payment-dialog';
 
@@ -40,6 +41,7 @@ export class DebtDetailPage {
   }
 
   protected pay(d: Debt) { this.dialog.open(PaymentDialog, { data: d }).afterClosed().subscribe((ok) => ok && this.refresh.bump()); }
+  protected charge(d: Debt) { this.dialog.open(ChargeDialog, { data: d }).afterClosed().subscribe((ok) => ok && this.refresh.bump()); }
   protected edit(d: Debt) { this.dialog.open(DebtDialog, { data: d }).afterClosed().subscribe((ok) => ok && this.refresh.bump()); }
 
   protected payMin(d: Debt) {
@@ -50,8 +52,12 @@ export class DebtDetailPage {
   }
 
   protected async removePayment(p: DebtPayment) {
-    if (!(await confirm(this.dialog, { title: 'debt.deletePaymentTitle', message: 'debt.deletePaymentMessage', confirm: 'common.delete', danger: true }))) return;
-    if (await this.notify.attempt(() => this.api.deleteDebtPayment(this.id(), p._id), 'debt.paymentDeleted')) this.refresh.bump();
+    const isCharge = p.kind === 'charge';
+    const ok = await confirm(this.dialog, isCharge
+      ? { title: 'debt.deleteChargeTitle', message: 'debt.deleteChargeMessage', confirm: 'common.delete', danger: true }
+      : { title: 'debt.deletePaymentTitle', message: 'debt.deletePaymentMessage', confirm: 'common.delete', danger: true });
+    if (!ok) return;
+    if (await this.notify.attempt(() => this.api.deleteDebtPayment(this.id(), p._id), isCharge ? 'debt.chargeDeleted' : 'debt.paymentDeleted')) this.refresh.bump();
   }
 
   protected async remove(d: Debt) {

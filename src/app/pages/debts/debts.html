@@ -99,6 +99,9 @@
             {{ x.nextDueDate | ldate: 'd MMM' }}</small
           >
         }
+        <button matButton="tonal" class="add-charge" (click)="charge($event, x)">
+          <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
+        </button>
       </a>
     } @empty {
       <div class="card empty">

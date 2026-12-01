@@ -9,8 +9,9 @@ import { Api } from '../../core/services/api';
 import { DEBT_ICONS } from '../../core/utils/constants';
 import { LocalDatePipe } from '../../core/pipes/local-date.pipe';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
-import { DebtsResponse } from '../../core/models/models';
+import { Debt, DebtsResponse } from '../../core/models/models';
 import { Refresh } from '../../core/services/refresh';
+import { ChargeDialog } from '../charge-dialog/charge-dialog';
 import { DebtDialog } from '../debt-dialog/debt-dialog';
 
 @Component({
@@ -30,5 +31,11 @@ export class DebtsPage {
   constructor() { effect(() => { this.refresh.version(); untracked(() => this.load()); }); }
 
   protected async load() { this.data.set(await this.api.debts(this.status() || undefined)); }
+  /** Agrega un gasto a la deuda directo desde la lista (la tarjeta es un enlace: no navegar). */
+  protected charge(e: Event, d: Debt) {
+    e.preventDefault();
+    e.stopPropagation();
+    this.dialog.open(ChargeDialog, { data: d }).afterClosed().subscribe((ok) => ok && this.refresh.bump());
+  }
   protected open() { this.dialog.open(DebtDialog).afterClosed().subscribe((ok) => ok && this.refresh.bump()); }
 }

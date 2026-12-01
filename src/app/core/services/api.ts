@@ -69,6 +69,7 @@ export class Api {
   debtPayments(id: string, page = 1, limit = 50) { return this.get<M.Paginated<M.DebtPayment>>(`/debts/${id}/payments`, { page, limit }); }
   addDebtPayment(id: string, b: object) { return this.post(`/debts/${id}/payments`, b); }
   addDebtPayments(id: string, payments: object[]) { return this.post(`/debts/${id}/payments/bulk`, { payments }); }
+  addDebtCharge(id: string, b: object) { return this.post(`/debts/${id}/charges`, b); }
   deleteDebtPayment(id: string, paymentId: string) { return this.del(`/debts/${id}/payments/${paymentId}`); }
 
   // reportes

@@ -58,7 +58,7 @@ export interface DebtsResponse {
   items: Debt[];
 }
 export interface DebtPayment {
-  _id: string; amount: number; date: string; balanceAfter: number; coversMinimum: boolean; note?: string;
+  _id: string; kind?: 'payment' | 'charge'; amount: number; date: string; balanceAfter: number; coversMinimum: boolean; note?: string;
   accountId?: Ref; pocketId?: Ref | null;
 }
 

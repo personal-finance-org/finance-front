@@ -1,0 +1,26 @@
+<h2 mat-dialog-title>{{ 'debt.chargeTitle' | translate: { name: debt.name } }}</h2>
+<mat-dialog-content>
+  <p class="muted">
+    {{ 'debt.youOwe' | translate }} <b class="num">{{ debt.currentBalance | money }}</b>
+  </p>
+  <form [formGroup]="form" id="chargeform" (ngSubmit)="save()">
+    <mat-form-field>
+      <mat-label>{{ 'debt.chargeAmount' | translate }}</mat-label>
+      <span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="amount" cdkFocusInitial />
+    </mat-form-field>
+    <mat-form-field>
+      <mat-label>{{ 'debt.chargeNote' | translate }}</mat-label>
+      <input matInput formControlName="note" maxlength="300" [placeholder]="'debt.chargeNotePlaceholder' | translate" />
+    </mat-form-field>
+    <app-date-field [label]="'tx.date' | translate" formControlName="date" />
+    <p class="muted total">
+      {{ 'debt.newBalance' | translate }}: <b class="num expense">{{ newBalance() | money }}</b>
+    </p>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="chargeform" [disabled]="saving()">
+    {{ (saving() ? 'common.saving' : 'debt.addCharge') | translate }}
+  </button>
+</mat-dialog-actions>

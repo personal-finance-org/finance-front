@@ -49,6 +49,9 @@
         <button matButton="tonal" (click)="pay(d)">
           <mat-icon>add_card</mat-icon> {{ 'debt.addPayments' | translate }}
         </button>
+        <button matButton="outlined" (click)="charge(d)">
+          <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
+        </button>
       </div>
     } @else {
       <div class="card done">
@@ -56,6 +59,9 @@
         @if (d.paidOffAt) {
           {{ d.paidOffAt | ldate: 'd MMM y' }}
         }
+        <button matButton (click)="charge(d)">
+          <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
+        </button>
       </div>
     }
 
@@ -111,12 +117,22 @@
       <h2><mat-icon>history</mat-icon> {{ 'debt.history' | translate }}</h2>
       @for (p of payments(); track p._id) {
         <div class="pay">
-          <span class="ico2"><mat-icon>south_west</mat-icon></span>
+          @if (p.kind === 'charge') {
+            <span class="ico2 charge"><mat-icon>north_east</mat-icon></span>
+          } @else {
+            <span class="ico2"><mat-icon>south_west</mat-icon></span>
+          }
           <div class="main">
-            <b class="num income">{{ p.amount | money }}</b>
+            @if (p.kind === 'charge') {
+              <b class="num expense">+{{ p.amount | money }}</b>
+            } @else {
+              <b class="num income">{{ p.amount | money }}</b>
+            }
             <div class="muted small">
               {{ p.date | ldate: 'd MMM y' }}
-              @if (p.pocketId && p.accountId) {
+              @if (p.kind === 'charge') {
+                · {{ 'debt.chargeLabel' | translate }}
+              } @else if (p.pocketId && p.accountId) {
                 ·
                 {{
                   'debt.fromAccount'
@@ -149,7 +165,7 @@
           <button
             matIconButton
             (click)="removePayment(p)"
-            [attr.aria-label]="'debt.deletePayment' | translate"
+            [attr.aria-label]="(p.kind === 'charge' ? 'debt.deleteCharge' : 'debt.deletePayment') | translate"
           >
             <mat-icon>delete</mat-icon>
           </button>
