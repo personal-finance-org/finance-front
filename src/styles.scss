@@ -32,6 +32,11 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+// Contenedor de la app (para volverla inerte con el bloqueo); no altera el layout.
+.app-content {
+  display: contents;
+}
+
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined';
   font-variation-settings: 'FILL' 0, 'wght' 400;

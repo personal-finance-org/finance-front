@@ -1,2 +1,5 @@
-<router-outlet />
-<app-global-loader />
+<div class="app-content" [attr.inert]="lock.locked() ? '' : null" [attr.aria-hidden]="lock.locked() || null">
+  <router-outlet />
+  <app-global-loader />
+</div>
+<app-lock-screen />

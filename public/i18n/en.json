@@ -509,5 +509,22 @@
     "type_withdraw": "Taken out of the pocket",
     "type_spend": "Expense paid",
     "type_refund": "Expense deleted (money returned)"
+  },
+  "lock": {
+    "section": "App lock",
+    "toggle": "Lock with Face ID / fingerprint",
+    "hint": "Your device biometrics will be required when opening or returning to the app. Applies to this device only.",
+    "unsupported": "This device or browser has no Face ID, fingerprint or screen lock available to the web (requires HTTPS).",
+    "after": "Ask again after",
+    "immediately": "Immediately",
+    "minutes": "{{n}} min in background",
+    "enabled": "App lock enabled",
+    "disabled": "App lock disabled",
+    "cancelled": "Identity not confirmed; nothing changed",
+    "title": "Finanzas is locked",
+    "hello": "Hi, {{name}}",
+    "unlock": "Unlock",
+    "failed": "Could not verify. Please try again.",
+    "usePassword": "Sign in with password"
   }
 }

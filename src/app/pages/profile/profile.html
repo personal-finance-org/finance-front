@@ -56,6 +56,33 @@
   </div>
 
   <section class="card narrow">
+    <h2><mat-icon>fingerprint</mat-icon> {{ 'lock.section' | translate }}</h2>
+    <div class="col">
+      <mat-slide-toggle
+        [checked]="lock.enabled()"
+        [disabled]="!lock.supported()"
+        (change)="toggleLock($event)"
+        >{{ 'lock.toggle' | translate }}</mat-slide-toggle
+      >
+      <p class="hint">
+        {{ (lock.supported() ? 'lock.hint' : 'lock.unsupported') | translate }}
+      </p>
+      @if (lock.enabled()) {
+        <mat-form-field>
+          <mat-label>{{ 'lock.after' | translate }}</mat-label>
+          <mat-select [value]="lock.timeout()" (selectionChange)="changeLockTimeout($event.value)">
+            @for (t of lockTimeouts; track t) {
+              <mat-option [value]="t">{{
+                t === 0 ? ('lock.immediately' | translate) : ('lock.minutes' | translate: { n: t })
+              }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+      }
+    </div>
+  </section>
+
+  <section class="card narrow">
     <h2><mat-icon>lock</mat-icon> {{ 'profile.changePassword' | translate }}</h2>
     <form [formGroup]="passwordForm" (ngSubmit)="savePassword()" class="col">
       <mat-form-field>

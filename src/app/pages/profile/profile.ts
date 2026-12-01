@@ -6,7 +6,9 @@ import { MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/fo
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
+import { MatSlideToggle, MatSlideToggleChange } from '@angular/material/slide-toggle';
 import { TranslatePipe } from '@ngx-translate/core';
+import { AppLock, LOCK_TIMEOUTS, LockTimeout } from '../../core/services/app-lock';
 import { Auth } from '../../core/services/auth';
 import { CURRENCIES, I18n, LANGS } from '../../core/i18n/i18n';
 import { Notify } from '../../core/services/notify';
@@ -18,13 +20,15 @@ const sameAsNew = (g: AbstractControl): ValidationErrors | null =>
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, MatFormField, MatLabel, MatHint, MatSuffix, MatInput, MatSelect, MatOption, MatButton, MatIcon, TranslatePipe, PasswordRules],
+  imports: [ReactiveFormsModule, MatFormField, MatLabel, MatHint, MatSuffix, MatInput, MatSelect, MatOption, MatSlideToggle, MatButton, MatIcon, TranslatePipe, PasswordRules],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })
 export class ProfilePage {
   protected readonly auth = inject(Auth);
   protected readonly i18n = inject(I18n);
+  protected readonly lock = inject(AppLock);
+  protected readonly lockTimeouts = LOCK_TIMEOUTS;
   private readonly notify = inject(Notify);
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly langs = LANGS;
@@ -62,6 +66,18 @@ export class ProfilePage {
 
   protected async changeCurrency(currency: string) {
     await this.notify.attempt(() => this.auth.updateProfile({ currency }), 'profile.saved');
+  }
+
+  /** Activar o desactivar pide la biometría; si se cancela, el interruptor vuelve a su estado. */
+  protected async toggleLock(e: MatSlideToggleChange) {
+    const ok = e.checked ? await this.lock.enable() : await this.lock.disable();
+    if (ok) this.notify.info(e.checked ? 'lock.enabled' : 'lock.disabled');
+    else { e.source.checked = this.lock.enabled(); this.notify.info('lock.cancelled'); }
+  }
+
+  protected changeLockTimeout(t: LockTimeout) {
+    this.lock.setTimeout(t);
+    this.notify.info('profile.saved');
   }
 
   protected async savePassword() {

@@ -509,5 +509,22 @@
     "type_withdraw": "Saiu da caixinha",
     "type_spend": "Despesa paga",
     "type_refund": "Despesa excluída (dinheiro devolvido)"
+  },
+  "lock": {
+    "section": "Bloqueio do app",
+    "toggle": "Bloquear com Face ID / digital",
+    "hint": "A biometria deste dispositivo será pedida ao abrir ou voltar ao app. Vale só para este dispositivo.",
+    "unsupported": "Este dispositivo ou navegador não tem Face ID, digital ou bloqueio de tela disponível para a web (requer HTTPS).",
+    "after": "Pedir de novo depois de",
+    "immediately": "Na hora",
+    "minutes": "{{n}} min em segundo plano",
+    "enabled": "Bloqueio ativado",
+    "disabled": "Bloqueio desativado",
+    "cancelled": "Identidade não confirmada; nada mudou",
+    "title": "Finanzas está bloqueado",
+    "hello": "Olá, {{name}}",
+    "unlock": "Desbloquear",
+    "failed": "Não foi possível verificar. Tente novamente.",
+    "usePassword": "Entrar com senha"
   }
 }
