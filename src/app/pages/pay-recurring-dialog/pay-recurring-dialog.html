@@ -1,0 +1,21 @@
+<h2 mat-dialog-title>{{ 'rec.payTitle' | translate: { name: item.name } }}</h2>
+<mat-dialog-content>
+  <p class="muted">{{ 'rec.payHelp' | translate }}</p>
+  <form [formGroup]="form" id="payform" (ngSubmit)="pay()" class="f">
+    <mat-form-field
+      ><mat-label>{{ 'rec.payAmount' | translate }}</mat-label
+      ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="amount"
+    /></mat-form-field>
+    <app-source-field
+      formControlName="source"
+      [accounts]="accounts()"
+      [label]="'rec.payAccount' | translate"
+      disableEmpty
+    />
+    <app-date-field [label]="'tx.date' | translate" formControlName="date" />
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="payform">{{ 'rec.registerPayment' | translate }}</button>
+</mat-dialog-actions>

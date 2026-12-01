@@ -1,0 +1,44 @@
+<div class="wrap">
+  <svg
+    viewBox="0 0 120 120"
+    role="img"
+    [attr.aria-label]="('chart.distribution' | translate) + ': ' + total()"
+  >
+    <circle
+      cx="60"
+      cy="60"
+      r="46"
+      fill="none"
+      stroke="var(--mat-sys-surface-container-highest)"
+      stroke-width="16"
+    />
+    @for (a of arcs(); track a.label) {
+      <circle
+        cx="60"
+        cy="60"
+        r="46"
+        fill="none"
+        [attr.stroke]="a.color"
+        stroke-width="16"
+        [attr.stroke-dasharray]="a.dash"
+        [attr.stroke-dashoffset]="a.offset"
+        transform="rotate(-90 60 60)"
+      >
+        <title>{{ a.label }}: {{ a.value | money }}</title>
+      </circle>
+    }
+    <text x="60" y="56" text-anchor="middle" class="t1">{{ centerLabel() }}</text>
+    <text x="60" y="72" text-anchor="middle" class="t2">{{ total() | money }}</text>
+  </svg>
+  <ul>
+    @for (a of arcs(); track a.label) {
+      <li>
+        <span class="dot" [style.background]="a.color"></span
+        ><span class="lbl">{{ a.icon }} {{ a.label }}</span>
+        <span class="val num">{{ a.value | money }}</span><span class="pct muted"
+          >{{ a.pct }}%</span
+        >
+      </li>
+    }
+  </ul>
+</div>

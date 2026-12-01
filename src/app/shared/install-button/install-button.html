@@ -1,0 +1,5 @@
+@if (!pwa.installed()) {
+  <button matButton="tonal" class="install" (click)="open()">
+    <mat-icon>install_mobile</mat-icon><span class="lbl">{{ 'pwa.install' | translate }}</span>
+  </button>
+}

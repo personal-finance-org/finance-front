@@ -1,0 +1,40 @@
+<div class="chart">
+  <div class="plot">
+    @for (b of bars(); track $index) {
+      <div
+        class="grp"
+        [attr.title]="
+          b.label +
+          (b.sub ? ' ' + b.sub : '') +
+          ' · ' +
+          ('common.income' | translate) +
+          ' ' +
+          (b.income | money) +
+          ' · ' +
+          ('common.expenses' | translate) +
+          ' ' +
+          (b.expense | money)
+        "
+      >
+        <span class="bar inc" [style.height.%]="b.hi"></span>
+        <span class="bar exp" [style.height.%]="b.he"></span>
+      </div>
+    }
+  </div>
+  <div class="axis">
+    @for (b of bars(); track $index) {
+      <span class="lab">
+        @if (b.showLabel) {
+          {{ b.label }}
+          @if (b.sub) {
+            <small>{{ b.sub }}</small>
+          }
+        }
+      </span>
+    }
+  </div>
+</div>
+<div class="legend">
+  <span><i class="inc"></i>{{ 'common.income' | translate }}</span
+  ><span><i class="exp"></i>{{ 'common.expenses' | translate }}</span>
+</div>

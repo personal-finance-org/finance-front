@@ -1,0 +1,34 @@
+<h2 mat-dialog-title>{{ (data ? 'acc.editTitle' : 'acc.newTitle') | translate }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" id="accform" (ngSubmit)="save()">
+    <mat-form-field
+      ><mat-label>{{ 'acc.name' | translate }}</mat-label
+      ><input matInput formControlName="name" [placeholder]="'acc.namePlaceholder' | translate"
+    /></mat-form-field>
+    <mat-form-field
+      ><mat-label>{{ 'acc.type' | translate }}</mat-label>
+      <mat-select formControlName="type">
+        @for (t of types; track t) {
+          <mat-option [value]="t">{{ 'accountType.' + t | translate }}</mat-option>
+        }
+      </mat-select></mat-form-field
+    >
+    @if (!data) {
+      <mat-form-field
+        ><mat-label>{{ 'acc.initialBalance' | translate }}</mat-label
+        ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="balance"
+      /></mat-form-field>
+    }
+    <mat-form-field
+      ><mat-label>{{ 'acc.description' | translate }}</mat-label
+      ><input matInput formControlName="description"
+    /></mat-form-field>
+    <mat-checkbox formControlName="allowNegative">{{
+      'acc.allowNegative' | translate
+    }}</mat-checkbox>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="accform">{{ 'common.save' | translate }}</button>
+</mat-dialog-actions>

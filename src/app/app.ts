@@ -4,12 +4,12 @@ import { RouterOutlet } from '@angular/router';
 import { SwUpdate, VersionReadyEvent } from '@angular/service-worker';
 import { TranslateService } from '@ngx-translate/core';
 import { filter } from 'rxjs';
-import { GlobalLoader } from './shared/global-loader';
+import { GlobalLoader } from './shared/global-loader/global-loader';
 
 @Component({
   selector: 'app-root',
   imports: [RouterOutlet, GlobalLoader],
-  template: '<router-outlet /><app-global-loader />',
+  templateUrl: './app.html',
 })
 export class App {
   constructor() {

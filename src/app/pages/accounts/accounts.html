@@ -1,0 +1,173 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>{{ 'acc.title' | translate }}</h1>
+      <p>{{ 'acc.subtitle' | translate }}</p>
+    </div>
+    <div class="actions">
+      <mat-slide-toggle
+        [checked]="showArchived()"
+        (change)="showArchived.set($event.checked); load()"
+        >{{ 'acc.showArchived' | translate }}</mat-slide-toggle
+      >
+      <button matButton="outlined" (click)="transfer()">
+        <mat-icon>sync_alt</mat-icon> {{ 'acc.transfer' | translate }}
+      </button>
+      <button matButton="tonal" (click)="newPocket()" [disabled]="!accounts().length">
+        <mat-icon>savings</mat-icon> {{ 'pocket.new' | translate }}
+      </button>
+      <button matButton="filled" (click)="open()">
+        <mat-icon>add</mat-icon> {{ 'acc.newAccount' | translate }}
+      </button>
+    </div>
+  </div>
+
+  <section class="summary">
+    <div class="main">
+      <span>{{ 'pocket.available' | translate }}</span><strong class="num">{{
+        total() | money
+      }}</strong>
+    </div>
+    <div class="side">
+      <div>
+        <mat-icon>savings</mat-icon
+        ><span
+          >{{ 'pocket.inPockets' | translate }}<b class="num">{{ inPockets() | money }}</b></span
+        >
+      </div>
+      <div>
+        <mat-icon>account_balance</mat-icon
+        ><span
+          >{{ 'pocket.total' | translate }}<b class="num">{{ grandTotal() | money }}</b></span
+        >
+      </div>
+    </div>
+  </section>
+
+  <div class="grid cols-2">
+    @for (a of accounts(); track a._id) {
+      <article class="card acc" [class.archived]="a.archived">
+        <header>
+          <span class="ico"
+            ><mat-icon>{{ icons[a.type] }}</mat-icon></span
+          >
+          <div class="t">
+            <b>{{ a.name }}</b><span class="muted"
+              >{{ 'accountType.' + a.type | translate }}
+              @if (a.archived) {
+                · {{ 'acc.archived' | translate }}
+              }
+            </span>
+          </div>
+          <button
+            matIconButton
+            [matMenuTriggerFor]="m"
+            [attr.aria-label]="'common.actions' | translate"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #m="matMenu">
+            <button mat-menu-item (click)="open(a)">
+              <mat-icon>edit</mat-icon> {{ 'common.edit' | translate }}
+            </button>
+            <button mat-menu-item (click)="archive(a)">
+              <mat-icon>{{ a.archived ? 'unarchive' : 'archive' }}</mat-icon>
+              {{ (a.archived ? 'acc.restore' : 'acc.archive') | translate }}
+            </button>
+            <button mat-menu-item (click)="remove(a)">
+              <mat-icon>delete</mat-icon> {{ 'common.delete' | translate }}
+            </button>
+          </mat-menu>
+        </header>
+
+        <div class="avail">
+          <span class="muted">{{ 'pocket.available' | translate }}</span><strong
+            class="bal num"
+            [class.expense]="a.balance < 0"
+            >{{ a.balance | money }}</strong
+          >
+        </div>
+        @if (a.pocketsTotal > 0) {
+          <div class="split muted num">
+            {{ 'pocket.inPockets' | translate }} {{ a.pocketsTotal | money }} ·
+            {{ 'pocket.total' | translate }} {{ a.totalBalance | money }}
+          </div>
+        }
+        @if (a.description) {
+          <p class="muted">{{ a.description }}</p>
+        }
+        @if (a.allowNegative) {
+          <span class="chip warn">{{ 'acc.overdraft' | translate }}</span>
+        }
+
+        <div class="pockets">
+          @for (p of a.pockets; track p._id) {
+            <div class="pk">
+              <span class="em">{{ p.icon || '👛' }}</span>
+              <div class="pmain">
+                <b>{{ p.name }}</b>
+                <span class="muted num small"
+                  >{{ p.balance | money }}
+                  @if (p.goal) {
+                    · {{ 'pocket.goalShort' | translate }} {{ p.goal | money }}
+                  }
+                </span>
+                @if (p.goal) {
+                  <div class="progress-track"><span [style.width.%]="pct(p)"></span></div>
+                }
+              </div>
+              <button
+                matIconButton
+                (click)="move(a, p, 'deposit')"
+                [disabled]="a.balance <= 0"
+                [attr.aria-label]="'pocket.deposit' | translate"
+                [title]="'pocket.deposit' | translate"
+              >
+                <mat-icon>add_circle</mat-icon>
+              </button>
+              <button
+                matIconButton
+                (click)="move(a, p, 'withdraw')"
+                [disabled]="p.balance <= 0"
+                [attr.aria-label]="'pocket.withdraw' | translate"
+                [title]="'pocket.withdraw' | translate"
+              >
+                <mat-icon>remove_circle</mat-icon>
+              </button>
+              <button
+                matIconButton
+                [matMenuTriggerFor]="pm"
+                [attr.aria-label]="'common.actions' | translate"
+              >
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #pm="matMenu">
+                <button mat-menu-item (click)="history(p)">
+                  <mat-icon>history</mat-icon> {{ 'pocket.history' | translate }}
+                </button>
+                <button mat-menu-item (click)="editPocket(a, p)">
+                  <mat-icon>edit</mat-icon> {{ 'common.edit' | translate }}
+                </button>
+                <button mat-menu-item (click)="removePocket(p)">
+                  <mat-icon>delete</mat-icon> {{ 'common.delete' | translate }}
+                </button>
+              </mat-menu>
+            </div>
+          } @empty {
+            <p class="muted small none">{{ 'pocket.empty' | translate }}</p>
+          }
+          @if (!a.archived) {
+            <button matButton class="addp" (click)="newPocket(a)">
+              <mat-icon>add</mat-icon> {{ 'pocket.new' | translate }}
+            </button>
+          }
+        </div>
+      </article>
+    } @empty {
+      <div class="card empty">
+        <mat-icon>account_balance</mat-icon>
+        <p>{{ 'acc.empty' | translate }}</p>
+      </div>
+    }
+  </div>
+</div>

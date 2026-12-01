@@ -1,0 +1,78 @@
+.container {
+  height: 100dvh;
+  background: var(--mat-sys-surface);
+}
+.sidenav {
+  width: 248px;
+  padding: 16px 12px;
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--mat-sys-outline-variant);
+  background: var(--mat-sys-surface-container-low);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 10px 20px;
+  white-space: nowrap;
+  text-decoration: none;
+  color: inherit;
+  font:
+    700 20px/1 Inter,
+    sans-serif;
+  letter-spacing: -0.02em;
+}
+.logo {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  display: grid;
+  place-items: center;
+  color: #7ff0c0;
+  background: linear-gradient(135deg, #0f5c47, #13795b);
+}
+nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+nav a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  text-decoration: none;
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-label-large);
+  transition: background 0.15s;
+}
+nav a:hover {
+  background: var(--mat-sys-surface-container-high);
+}
+nav a.active {
+  background: var(--mat-sys-secondary-container);
+  color: var(--mat-sys-on-secondary-container);
+}
+.foot {
+  font-size: 11px;
+  padding: 8px 12px;
+}
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  gap: 6px;
+  background: color-mix(in srgb, var(--mat-sys-surface) 85%, transparent);
+  backdrop-filter: blur(10px);
+}
+.spacer {
+  flex: 1;
+}
+.who {
+  padding: 10px 16px 12px;
+  line-height: 1.5;
+  font-size: 13px;
+}

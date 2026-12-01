@@ -1,0 +1,11 @@
+@if (loading.visible()) {
+  <div class="busy" role="status" aria-live="polite">
+    <div class="busy-card">
+      <mat-spinner diameter="56" />
+      <strong>{{ 'common.loading' | translate }}</strong>
+      @if (loading.slow()) {
+        <p>{{ 'common.busySlow' | translate }}</p>
+      }
+    </div>
+  </div>
+}

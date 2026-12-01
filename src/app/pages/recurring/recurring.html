@@ -1,0 +1,79 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>{{ 'rec.title' | translate }}</h1>
+      <p>{{ 'rec.subtitle' | translate }}</p>
+    </div>
+    <button matButton="filled" (click)="open()">
+      <mat-icon>add</mat-icon> {{ 'common.new' | translate }}
+    </button>
+  </div>
+
+  <section class="card summary">
+    <mat-icon>event_repeat</mat-icon>
+    <div>
+      <span class="muted">{{ 'rec.monthlyCost' | translate }}</span><strong class="num">{{
+        monthlyTotal() | money
+      }}</strong>
+    </div>
+  </section>
+
+  <div class="grid cols-3">
+    @for (r of items(); track r._id) {
+      <article class="card item" [class.paused]="!r.active">
+        <header>
+          <div class="t">
+            <b>{{ r.name }}</b><span class="muted"
+              >{{ r.categoryId.icon }} {{ r.categoryId.name }} ·
+              {{ 'frequency.' + r.frequency | translate }}</span
+            >
+          </div>
+          <button
+            matIconButton
+            [matMenuTriggerFor]="m"
+            [attr.aria-label]="'common.actions' | translate"
+          >
+            <mat-icon>more_vert</mat-icon>
+          </button>
+          <mat-menu #m="matMenu">
+            <button mat-menu-item (click)="open(r)">
+              <mat-icon>edit</mat-icon> {{ 'common.edit' | translate }}
+            </button>
+            <button mat-menu-item (click)="toggle(r)">
+              <mat-icon>{{ r.active ? 'pause' : 'play_arrow' }}</mat-icon>
+              {{ (r.active ? 'rec.pause' : 'rec.resume') | translate }}
+            </button>
+            <button mat-menu-item (click)="remove(r)">
+              <mat-icon>delete</mat-icon> {{ 'common.delete' | translate }}
+            </button>
+          </mat-menu>
+        </header>
+        <strong class="amt num">{{ r.amount | money }}</strong>
+        <div class="due">
+          <span
+            class="chip"
+            [class.bad]="r.status === 'overdue'"
+            [class.warn]="r.status === 'due_soon'"
+            [class.ok]="r.status === 'ok'"
+            >{{ 'recStatus.' + r.status | translate }}</span
+          >
+          <span class="muted"
+            >{{ r.nextDueDate | ldate: 'd MMM y' }} · {{ 'rec.from' | translate }}
+            @if (r.pocketId) {
+              {{ r.pocketId.icon || '👛' }} {{ r.pocketId.name }} ·
+            }
+            {{ r.accountId.name }}</span
+          >
+        </div>
+        <button matButton="tonal" [disabled]="!r.active" (click)="pay(r)">
+          <mat-icon>check_circle</mat-icon> {{ 'rec.registerPayment' | translate }}
+        </button>
+      </article>
+    } @empty {
+      <div class="card empty">
+        <mat-icon>event_repeat</mat-icon>
+        <p>{{ 'rec.empty' | translate }}</p>
+      </div>
+    }
+  </div>
+</div>

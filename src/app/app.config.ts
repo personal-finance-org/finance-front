@@ -24,12 +24,12 @@ import {
 import { provideTranslateService } from '@ngx-translate/core';
 import { provideTranslateHttpLoader } from '@ngx-translate/http-loader';
 import { routes } from './app.routes';
-import { Auth } from './core/auth';
-import { authInterceptor } from './core/auth.interceptor';
-import { loadingInterceptor } from './core/loading';
-import { I18n } from './core/i18n';
-import { TranslatedDatepickerIntl, TranslatedPaginatorIntl } from './core/material-intl';
-import { AppTitleStrategy } from './core/title';
+import { Auth } from './core/services/auth';
+import { authInterceptor } from './core/interceptors/auth.interceptor';
+import { loadingInterceptor } from './core/interceptors/loading.interceptor';
+import { I18n } from './core/i18n/i18n';
+import { TranslatedDatepickerIntl, TranslatedPaginatorIntl } from './core/i18n/material-intl';
+import { AppTitleStrategy } from './core/services/title';
 import { provideServiceWorker } from '@angular/service-worker';
 
 // Datos de formato para los tres idiomas (en-US viene incluido en Angular)

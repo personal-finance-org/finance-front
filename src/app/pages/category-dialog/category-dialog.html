@@ -1,0 +1,35 @@
+<h2 mat-dialog-title>{{ (data ? 'cat.editTitle' : 'cat.newTitle') | translate }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" id="catform" (ngSubmit)="save()">
+    @if (!data) {
+      <mat-form-field
+        ><mat-label>{{ 'cat.type' | translate }}</mat-label>
+        <mat-select formControlName="type"
+          ><mat-option value="expense">{{ 'cat.typeExpense' | translate }}</mat-option
+          ><mat-option value="income">{{ 'cat.typeIncome' | translate }}</mat-option></mat-select
+        ></mat-form-field
+      >
+    }
+    <mat-form-field
+      ><mat-label>{{ 'cat.name' | translate }}</mat-label
+      ><input matInput formControlName="name"
+    /></mat-form-field>
+    <mat-form-field
+      ><mat-label>{{ 'cat.icon' | translate }}</mat-label
+      ><input matInput formControlName="icon" maxlength="4" placeholder="🛒"
+    /></mat-form-field>
+    @if (form.controls.type.value === 'expense') {
+      <mat-form-field
+        ><mat-label>{{ 'cat.monthlyBudget' | translate }}</mat-label
+        ><span matTextPrefix>$&nbsp;</span>
+        <input matInput appMoney formControlName="monthlyBudget" /><mat-hint>{{
+          'cat.budgetHint' | translate
+        }}</mat-hint></mat-form-field
+      >
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="catform">{{ 'common.save' | translate }}</button>
+</mat-dialog-actions>

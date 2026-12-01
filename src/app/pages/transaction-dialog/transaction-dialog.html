@@ -1,0 +1,91 @@
+<h2 mat-dialog-title>{{ (editing ? 'tx.editTitle' : 'tx.newTitle') | translate }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-grid" id="txform" (ngSubmit)="save()">
+    <mat-button-toggle-group
+      formControlName="type"
+      class="full toggle"
+      [hideSingleSelectionIndicator]="true"
+      [disabled]="editing"
+      [attr.aria-label]="'tx.type' | translate"
+    >
+      <mat-button-toggle value="expense">{{ 'tx.typeExpense' | translate }}</mat-button-toggle>
+      <mat-button-toggle value="income">{{ 'tx.typeIncome' | translate }}</mat-button-toggle>
+      <mat-button-toggle value="transfer">{{ 'tx.typeTransfer' | translate }}</mat-button-toggle>
+    </mat-button-toggle-group>
+
+    <mat-form-field class="full">
+      <mat-label>{{ 'tx.amount' | translate }}</mat-label>
+      <span matTextPrefix>$&nbsp;</span>
+      <input matInput appMoney formControlName="amount" />
+    </mat-form-field>
+
+    <app-source-field
+      [class.full]="type() !== 'transfer'"
+      formControlName="source"
+      [accounts]="accounts()"
+      [label]="
+        (type() === 'income'
+          ? 'tx.entersTo'
+          : type() === 'transfer'
+            ? 'tx.leavesFrom'
+            : 'tx.paidFrom'
+        ) | translate
+      "
+      [includePockets]="type() === 'expense'"
+      [disableEmpty]="isOutflow() && !editing"
+      [hint]="
+        blockReason()
+          ? (blockReason()! | translate)
+          : available() === null
+            ? ''
+            : ('tx.available' | translate) + ': ' + (available()! | money)
+      "
+      [hintBad]="!!blockReason()"
+    />
+
+    @if (type() === 'transfer') {
+      <mat-form-field>
+        <mat-label>{{ 'tx.goesTo' | translate }}</mat-label>
+        <mat-select formControlName="toAccountId">
+          @for (a of destinations(); track a._id) {
+            <mat-option [value]="a._id">{{ a.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ 'tx.pickDest' | translate }}</mat-error>
+      </mat-form-field>
+    } @else {
+      <mat-form-field class="full">
+        <mat-label>{{ 'tx.category' | translate }}</mat-label>
+        <mat-select formControlName="categoryId">
+          @for (c of categories(); track c._id) {
+            <mat-option [value]="c._id">{{ c.icon }} {{ c.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-error>{{ 'tx.categoryRequired' | translate }}</mat-error>
+      </mat-form-field>
+    }
+
+    <app-date-field [label]="'tx.date' | translate" formControlName="date" />
+    <mat-form-field
+      ><mat-label>{{ 'tx.tags' | translate }}</mat-label
+      ><input matInput formControlName="tags" [placeholder]="'tx.tagsPlaceholder' | translate"
+    /></mat-form-field>
+    <mat-form-field class="full"
+      ><mat-label>{{ 'tx.description' | translate }}</mat-label
+      ><input matInput formControlName="description" maxlength="200"
+    /></mat-form-field>
+    <mat-form-field class="full"
+      ><mat-label>{{ 'tx.notes' | translate }}</mat-label
+      ><textarea matInput rows="2" formControlName="notes" maxlength="500"></textarea>
+    </mat-form-field>
+  </form>
+  @if (editing) {
+    <p class="muted note">{{ 'tx.editNote' | translate }}</p>
+  }
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="txform" [disabled]="saving() || !!blockReason()">
+    {{ (saving() ? 'common.saving' : 'common.save') | translate }}
+  </button>
+</mat-dialog-actions>

@@ -1,0 +1,181 @@
+<div class="page">
+  <a routerLink="/deudas" class="back muted"
+    ><mat-icon>arrow_back</mat-icon> {{ 'nav.debts' | translate }}</a
+  >
+
+  @if (debt(); as d) {
+    <section class="hero">
+      <div class="top">
+        <span class="ico"
+          ><mat-icon>{{ icons[d.type] }}</mat-icon></span
+        >
+        <div class="t">
+          <h1>{{ d.name }}</h1>
+          <span
+            >{{ 'debtType.' + d.type | translate }} · {{ d.creditor }}
+            @if (d.reference) {
+              · {{ d.reference }}
+            }
+          </span>
+        </div>
+        <button matIconButton (click)="edit(d)" [attr.aria-label]="'common.edit' | translate">
+          <mat-icon>edit</mat-icon>
+        </button>
+        <button matIconButton (click)="remove(d)" [attr.aria-label]="'common.delete' | translate">
+          <mat-icon>delete</mat-icon>
+        </button>
+      </div>
+      <div class="amount">
+        <span>{{ 'debt.currentBalance' | translate }}</span><strong class="num">{{
+          d.currentBalance | money
+        }}</strong>
+      </div>
+      <div class="bar"><span [style.width.%]="d.progressPercent"></span></div>
+      <div class="foot">
+        <span
+          >{{ 'debt.paidPct' | translate: { pct: d.progressPercent } }} ·
+          {{ d.paidAmount | money }}</span
+        ><span>{{ 'debt.originalLabel' | translate }} {{ d.originalAmount | money }}</span>
+      </div>
+    </section>
+
+    @if (d.status === 'active') {
+      <div class="actions">
+        @if (d.minimumPayment) {
+          <button matButton="filled" (click)="payMin(d)">
+            <mat-icon>bolt</mat-icon> {{ 'debt.payMin' | translate }}
+          </button>
+        }
+        <button matButton="tonal" (click)="pay(d)">
+          <mat-icon>add_card</mat-icon> {{ 'debt.addPayments' | translate }}
+        </button>
+        <button matButton="outlined" (click)="charge(d)">
+          <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
+        </button>
+      </div>
+    } @else {
+      <div class="card done">
+        <mat-icon>celebration</mat-icon> {{ 'debt.fullyPaid' | translate }}
+        @if (d.paidOffAt) {
+          {{ d.paidOffAt | ldate: 'd MMM y' }}
+        }
+        <button matButton (click)="charge(d)">
+          <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
+        </button>
+      </div>
+    }
+
+    <div class="grid cols-4">
+      <div class="card k">
+        <span class="muted">{{ 'debt.minimumPayment' | translate }}</span><b class="num">{{
+          d.minimumPayment ? (d.minimumPayment | money) : '—'
+        }}</b>
+        @if (d.minimumPayment && d.status === 'active') {
+          <span
+            class="chip"
+            [class.ok]="d.minimumPaidThisMonth"
+            [class.warn]="!d.minimumPaidThisMonth"
+          >
+            @if (d.minimumPaidThisMonth) {
+              {{ 'debt.paidThisMonth' | translate }}
+            } @else {
+              {{ 'debt.missing' | translate }} {{ d.minimumRemainingThisMonth | money }}
+            }
+          </span>
+        }
+      </div>
+      <div class="card k">
+        <span class="muted">{{ 'debt.paidMonth' | translate }}</span><b class="num">{{
+          d.paidThisMonth | money
+        }}</b>
+      </div>
+      <div class="card k">
+        <span class="muted">{{ 'debt.nextDue' | translate }}</span><b>{{
+          d.nextDueDate ? (d.nextDueDate | ldate: 'd MMM') : '—'
+        }}</b>
+        @if (d.paymentDueDay) {
+          <span class="muted small">{{
+            'debt.dayEvery' | translate: { day: d.paymentDueDay }
+          }}</span>
+        }
+      </div>
+      <div class="card k">
+        <span class="muted">{{ 'debt.interestAnnual' | translate }}</span><b
+          >{{ d.interestRateAnnual }}%</b
+        >
+        @if (d.status === 'active' && d.minimumPayment) {
+          <span class="muted small">{{
+            d.estimatedMonthsToPayoff === null
+              ? ('debt.neverPaid' | translate)
+              : ('debt.monthsMin' | translate: { months: d.estimatedMonthsToPayoff })
+          }}</span>
+        }
+      </div>
+    </div>
+
+    <section class="card">
+      <h2><mat-icon>history</mat-icon> {{ 'debt.history' | translate }}</h2>
+      @for (p of payments(); track p._id) {
+        <div class="pay">
+          @if (p.kind === 'charge') {
+            <span class="ico2 charge"><mat-icon>north_east</mat-icon></span>
+          } @else {
+            <span class="ico2"><mat-icon>south_west</mat-icon></span>
+          }
+          <div class="main">
+            @if (p.kind === 'charge') {
+              <b class="num expense">+{{ p.amount | money }}</b>
+            } @else {
+              <b class="num income">{{ p.amount | money }}</b>
+            }
+            <div class="muted small">
+              {{ p.date | ldate: 'd MMM y' }}
+              @if (p.kind === 'charge') {
+                · {{ 'debt.chargeLabel' | translate }}
+              } @else if (p.pocketId && p.accountId) {
+                ·
+                {{
+                  'debt.fromAccount'
+                    | translate
+                      : {
+                          name:
+                            (p.pocketId.icon || '👛') +
+                            ' ' +
+                            p.pocketId.name +
+                            ' · ' +
+                            p.accountId.name,
+                        }
+                }}
+              } @else if (p.accountId) {
+                · {{ 'debt.fromAccount' | translate: { name: p.accountId.name } }}
+              } @else {
+                · {{ 'debt.noAccount' | translate }}
+              }
+              @if (p.note) {
+                · {{ p.note }}
+              }
+            </div>
+          </div>
+          @if (p.coversMinimum) {
+            <span class="chip ok">{{ 'debt.coversMin' | translate }}</span>
+          }
+          <span class="muted small num"
+            >{{ 'debt.balanceLabel' | translate }}: {{ p.balanceAfter | money }}</span
+          >
+          <button
+            matIconButton
+            (click)="removePayment(p)"
+            [attr.aria-label]="(p.kind === 'charge' ? 'debt.deleteCharge' : 'debt.deletePayment') | translate"
+          >
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      } @empty {
+        <div class="empty">
+          <mat-icon>payments</mat-icon>
+          <p>{{ 'debt.noPayments' | translate }}</p>
+        </div>
+      }
+    </section>
+  }
+</div>

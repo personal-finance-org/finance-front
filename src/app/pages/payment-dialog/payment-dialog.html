@@ -1,0 +1,65 @@
+<h2 mat-dialog-title>{{ 'debt.payTitle' | translate: { name: debt.name } }}</h2>
+<mat-dialog-content>
+  <p class="muted">
+    {{ 'debt.youOwe' | translate }} <b class="num">{{ debt.currentBalance | money }}</b>
+    @if (debt.minimumPayment) {
+      · {{ 'debt.minimumShort' | translate }} <b class="num">{{ debt.minimumPayment | money }}</b>
+    }
+  </p>
+  <form [formGroup]="form" id="payform" (ngSubmit)="save()">
+    <app-source-field
+      formControlName="source"
+      [accounts]="accounts()"
+      [label]="'debt.fromWhere' | translate"
+      [noneLabel]="'debt.noAccountOption' | translate"
+      [hint]="'debt.accountHint' | translate"
+      disableEmpty
+    />
+
+    <div formArrayName="rows" class="rows">
+      @for (r of rows.controls; track r; let i = $index) {
+        <div class="row" [formGroupName]="i">
+          <mat-form-field class="amt"
+            ><mat-label
+              >{{ 'debt.payment' | translate }} {{ rows.length > 1 ? i + 1 : '' }}</mat-label
+            ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="amount"
+          /></mat-form-field>
+          <app-date-field class="dt" [label]="'tx.date' | translate" formControlName="date" />
+          @if (rows.length > 1) {
+            <button
+              matIconButton
+              type="button"
+              (click)="rows.removeAt(i)"
+              [attr.aria-label]="'debt.removeRow' | translate"
+            >
+              <mat-icon>close</mat-icon>
+            </button>
+          }
+        </div>
+      }
+    </div>
+
+    <div class="quick">
+      @if (debt.minimumPayment) {
+        <button matButton="tonal" type="button" (click)="fill(min())">
+          {{ 'debt.quickMin' | translate }} ({{ min() | money }})
+        </button>
+      }
+      <button matButton="tonal" type="button" (click)="fill(debt.currentBalance)">
+        {{ 'debt.payAll' | translate }}
+      </button>
+      <button matButton type="button" (click)="add()">
+        <mat-icon>add</mat-icon> {{ 'debt.another' | translate }}
+      </button>
+    </div>
+    <p class="muted total">
+      {{ 'debt.totalToPay' | translate }}: <b class="num">{{ total() | money }}</b>
+    </p>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="payform" [disabled]="saving()">
+    {{ (saving() ? 'common.saving' : 'debt.register') | translate }}
+  </button>
+</mat-dialog-actions>

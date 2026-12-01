@@ -1,0 +1,33 @@
+<mat-form-field>
+  <mat-label>{{ label() }}</mat-label>
+  <mat-select [formControl]="ctrl" (closed)="touched()">
+    <mat-select-trigger>
+      @if (selected(); as s) {
+        {{ s.text }} · {{ s.balance | money }}
+      }
+    </mat-select-trigger>
+    @if (noneLabel()) {
+      <mat-option value="">{{ noneLabel() }}</mat-option>
+    }
+    @for (g of groups(); track g.id) {
+      <mat-optgroup [label]="g.name">
+        @for (o of g.options; track o.value) {
+          <mat-option [value]="o.value" [disabled]="o.disabled">
+            @if (o.pocket) {
+              {{ o.icon }} {{ o.name }}
+            } @else {
+              {{ 'pocket.available' | translate }}
+            }
+            · {{ o.balance | money }}
+            @if (o.disabled) {
+              · {{ 'tx.noBalanceShort' | translate }}
+            }
+          </mat-option>
+        }
+      </mat-optgroup>
+    }
+  </mat-select>
+  @if (hint()) {
+    <mat-hint [class.bad]="hintBad()">{{ hint() }}</mat-hint>
+  }
+</mat-form-field>
