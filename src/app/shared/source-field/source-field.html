@@ -29,6 +29,21 @@
         }
       </mat-optgroup>
     }
+    @if (cardOptions().length) {
+      <mat-optgroup [label]="'tx.creditCards' | translate">
+        @for (o of cardOptions(); track o.value) {
+          <mat-option [value]="o.value" [disabled]="o.disabled">
+            💳 {{ o.name }}
+            @if (o.available !== null) {
+              · {{ 'tx.creditAvailable' | translate: { amount: (o.available | money) } }}
+            }
+            @if (o.disabled) {
+              · {{ 'tx.noCreditShort' | translate }}
+            }
+          </mat-option>
+        }
+      </mat-optgroup>
+    }
   </mat-select>
   @if (hint()) {
     <mat-hint [class.bad]="hintBad()">{{ hint() }}</mat-hint>

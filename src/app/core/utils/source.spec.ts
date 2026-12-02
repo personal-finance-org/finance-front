@@ -1,5 +1,5 @@
 import { Account } from '../models/models';
-import { accountSource, parseSource, pocketSource } from './source';
+import { accountSource, cardIdOf, cardSource, parseSource, pocketSource } from './source';
 
 const accounts = [{ _id: 'a1', pockets: [{ _id: 'p1' }] }] as unknown as Account[];
 
@@ -20,5 +20,20 @@ describe('source', () => {
   it('devuelve null si está vacío o el bolsillo no existe', () => {
     expect(parseSource('', accounts)).toBeNull();
     expect(parseSource('p:zzz', accounts)).toBeNull();
+  });
+});
+
+describe('cardSource / cardIdOf', () => {
+  it('codifica y lee una tarjeta de crédito como origen', () => {
+    expect(cardSource('d1')).toBe('c:d1');
+    expect(cardIdOf('c:d1')).toBe('d1');
+  });
+  it('cuentas y bolsillos no son tarjeta', () => {
+    expect(cardIdOf('a:1')).toBeNull();
+    expect(cardIdOf('p:1')).toBeNull();
+    expect(cardIdOf('')).toBeNull();
+  });
+  it('parseSource ignora las tarjetas (no son cuentas)', () => {
+    expect(parseSource('c:d1', [])).toBeNull();
   });
 });

@@ -137,3 +137,7 @@
   background: var(--expense-bg);
   color: var(--expense);
 }
+
+.bar.used span {
+  background: #ffd27f; // cupo usado (en tarjetas)
+}

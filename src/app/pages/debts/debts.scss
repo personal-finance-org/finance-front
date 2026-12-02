@@ -83,3 +83,11 @@ header {
 .debt:hover .eye {
   color: var(--mat-sys-primary);
 }
+
+// Tarjeta con cupo: la barra es el cupo usado (más llena = menos disponible)
+.progress-track.used span {
+  background: var(--warn);
+}
+.progress-track.used.full span {
+  background: var(--expense);
+}

@@ -167,7 +167,13 @@
     "noBalance": "Esta cuenta no tiene saldo disponible: no se puede gastar ni transferir desde ella",
     "exceedsBalance": "El monto supera el saldo disponible",
     "noBalanceShort": "sin saldo",
-    "noBalancePocket": "Este bolsillo no tiene dinero: no se puede pagar desde él"
+    "noBalancePocket": "Este bolsillo no tiene dinero: no se puede pagar desde él",
+    "creditCards": "Tarjetas de crédito",
+    "creditAvailable": "Cupo disponible: {{amount}}",
+    "noCreditShort": "sin cupo",
+    "noCredit": "La tarjeta no tiene cupo disponible",
+    "exceedsCredit": "El monto supera el cupo disponible de la tarjeta",
+    "cardNoLimit": "Tarjeta sin cupo definido: se suma a su deuda"
   },
   "kind": {
     "daily": "Diario",
@@ -370,7 +376,14 @@
     "chargeDeleted": "Gasto eliminado",
     "pay": "Pagar",
     "viewDetail": "Ver detalle",
-    "chooseSource": "Elige una cuenta, o \"No descontar de ninguna cuenta\" si la pagaste por fuera"
+    "chooseSource": "Elige una cuenta, o \"No descontar de ninguna cuenta\" si la pagaste por fuera",
+    "creditLimit": "Cupo",
+    "creditLimitHint": "Cupo total de la tarjeta. Vacío = sin límite",
+    "cardOweHint": "0 si no la has usado",
+    "ofLimit": "de {{limit}} de cupo",
+    "chargeDefaultCategory": "Deudas (por defecto)",
+    "chargeCardHint": "Queda como gasto en Movimientos y descuenta del cupo",
+    "cardPaymentHint": "Se registra como transferencia a la tarjeta: las compras ya contaron como gasto"
   },
   "debtType": {
     "credit_card": "Tarjeta de crédito",
@@ -455,7 +468,10 @@
     "pocketExists": "Ya existe un bolsillo con ese nombre en esta cuenta",
     "accountHasPockets": "La cuenta tiene dinero en bolsillos; sácalo a la cuenta primero",
     "accountArchived": "La cuenta está archivada",
-    "forecastDuplicate": "Ese concepto ya está en el pronóstico"
+    "forecastDuplicate": "Ese concepto ya está en el pronóstico",
+    "overCredit": "La compra supera el cupo disponible de la tarjeta ({{available}})",
+    "cardPurchasePaid": "No se puede eliminar la compra: ya abonaste parte de ella. Elimina primero esos abonos",
+    "creditLimitCardOnly": "El cupo solo aplica a tarjetas de crédito"
   },
   "pwa": {
     "install": "Instalar app",

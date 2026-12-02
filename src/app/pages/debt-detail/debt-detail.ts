@@ -6,6 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Api } from '../../core/services/api';
 import { DEBT_ICONS } from '../../core/utils/constants';
+import { creditUsedPct } from '../../core/utils/credit';
 import { LocalDatePipe } from '../../core/pipes/local-date.pipe';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
 import { Debt, DebtPayment } from '../../core/models/models';
@@ -30,6 +31,7 @@ export class DebtDetailPage {
   private readonly router = inject(Router);
   private readonly refresh = inject(Refresh);
   protected readonly icons = DEBT_ICONS;
+  protected readonly usedPct = creditUsedPct;
   protected readonly debt = signal<Debt | null>(null);
   protected readonly payments = signal<DebtPayment[]>([]);
 

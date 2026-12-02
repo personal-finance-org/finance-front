@@ -5,12 +5,13 @@ import { MatFormField, MatHint, MatLabel } from '@angular/material/form-field';
 import { MatSelect, MatSelectTrigger } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
-import { Account } from '../../core/models/models';
-import { NO_SOURCE, parseSource } from '../../core/utils/source';
+import { Account, Debt } from '../../core/models/models';
+import { cardIdOf, cardSource, NO_SOURCE, parseSource } from '../../core/utils/source';
 
 /**
  * Selector de "de dónde sale la plata": cada cuenta con su disponible y, debajo, sus bolsillos.
- * El valor es un texto "a:ID" (cuenta), "p:ID" (bolsillo) o NO_SOURCE (opción "ninguna"); vacío = sin elegir.
+ * El valor es un texto "a:ID" (cuenta), "p:ID" (bolsillo), "c:ID" (tarjeta de crédito) o NO_SOURCE
+ * (opción "ninguna"); ver core/utils/source.ts. Vacío = sin elegir.
  */
 @Component({
   selector: 'app-source-field',
@@ -21,6 +22,8 @@ import { NO_SOURCE, parseSource } from '../../core/utils/source';
 })
 export class SourceField implements ControlValueAccessor {
   readonly accounts = input.required<Account[]>();
+  /** Tarjetas de crédito con las que se puede pagar (solo gastos). Muestran su cupo disponible. */
+  readonly cards = input<Debt[]>([]);
   readonly label = input('');
   /** Mostrar los bolsillos de cada cuenta (para gastos y pagos); false = solo cuentas. */
   readonly includePockets = input(true, { transform: booleanAttribute });
@@ -56,10 +59,24 @@ export class SourceField implements ControlValueAccessor {
     })),
   );
 
-  /** Texto y saldo de la opción elegida (cuenta o bolsillo). */
-  protected readonly selected = computed(() => {
+  protected readonly cardOptions = computed(() =>
+    this.cards().map((c) => ({
+      value: cardSource(c._id),
+      name: c.reference ? `${c.name} · ${c.reference}` : c.name,
+      available: c.availableCredit,
+      disabled: this.disableEmpty() && c.availableCredit !== null && c.availableCredit <= 0,
+    })),
+  );
+
+  /** Texto y saldo de la opción elegida (cuenta, bolsillo o tarjeta). `balance` null = tarjeta sin cupo definido. */
+  protected readonly selected = computed((): { text: string; balance: number | null } | null => {
     const v = this.value();
     if (v === NO_SOURCE) return { text: this.noneLabel(), balance: null };
+    const cardId = cardIdOf(v);
+    if (cardId) {
+      const c = this.cards().find((x) => x._id === cardId);
+      return c ? { text: `💳 ${c.name}`, balance: c.availableCredit } : null;
+    }
     const src = parseSource(v, this.accounts());
     if (!src) return null;
     const acc = this.accounts().find((a) => a._id === src.accountId)!;

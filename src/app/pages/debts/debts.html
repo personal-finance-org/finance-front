@@ -72,14 +72,32 @@
           }
           <mat-icon class="eye" [title]="'debt.viewDetail' | translate" aria-hidden="true">visibility</mat-icon>
         </header>
-        <div class="bal">
-          <strong class="num">{{ x.currentBalance | money }}</strong><span class="muted"
-            >{{ 'cat.of' | translate }} {{ x.originalAmount | money }}</span
-          >
-        </div>
-        <div class="progress-track"><span [style.width.%]="x.progressPercent"></span></div>
+        @if (x.creditLimit != null) {
+          <!-- Tarjeta con cupo: la barra muestra cuánto del cupo está usado -->
+          <div class="bal">
+            <strong class="num">{{ x.currentBalance | money }}</strong><span class="muted">{{
+              'debt.ofLimit' | translate: { limit: (x.creditLimit | money) }
+            }}</span>
+          </div>
+          <div class="progress-track used" [class.full]="x.availableCredit! <= 0">
+            <span [style.width.%]="usedPct(x)"></span>
+          </div>
+        } @else {
+          <div class="bal">
+            <strong class="num">{{ x.currentBalance | money }}</strong><span class="muted"
+              >{{ 'cat.of' | translate }} {{ x.originalAmount | money }}</span
+            >
+          </div>
+          <div class="progress-track"><span [style.width.%]="x.progressPercent"></span></div>
+        }
         <div class="foot muted">
-          <span>{{ 'debt.paidPct' | translate: { pct: x.progressPercent } }}</span>
+          @if (x.creditLimit != null) {
+            <span [class.expense]="x.availableCredit! <= 0">{{
+              'tx.creditAvailable' | translate: { amount: (x.availableCredit! | money) }
+            }}</span>
+          } @else {
+            <span>{{ 'debt.paidPct' | translate: { pct: x.progressPercent } }}</span>
+          }
           @if (x.status === 'active' && x.minimumPayment) {
             <span
               class="chip"

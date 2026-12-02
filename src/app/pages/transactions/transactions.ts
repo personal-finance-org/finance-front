@@ -72,7 +72,8 @@ export class TransactionsPage {
   }
 
   protected icon(t: Transaction) {
-    return t.type === 'income' ? 'south_west' : t.type === 'transfer' ? 'sync_alt' : t.kind === 'debt_payment' ? 'credit_score' : t.kind === 'recurring' ? 'event_repeat' : 'north_east';
+    if (t.cardId) return 'credit_card';
+    return t.type === 'income' ? 'south_west' : t.type === 'transfer' ? (t.debtId ? 'credit_score' : 'sync_alt') : t.kind === 'debt_payment' ? 'credit_score' : t.kind === 'recurring' ? 'event_repeat' : 'north_east';
   }
 
   protected async load() {
@@ -103,7 +104,7 @@ export class TransactionsPage {
   }
 
   protected async remove(t: Transaction) {
-    if (t.kind === 'debt_payment') { this.notify.info('tx.debtPaymentNote'); return; }
+    if (t.kind === 'debt_payment' || t.debtId) { this.notify.info('tx.debtPaymentNote'); return; }
     if (!(await confirm(this.dialog, { title: 'tx.deleteTitle', message: 'tx.deleteMessage', confirm: 'common.delete', danger: true }))) return;
     if (await this.notify.attempt(() => this.api.deleteTransaction(t._id), 'tx.deleted')) this.refresh.bump();
   }

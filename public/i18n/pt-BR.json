@@ -167,7 +167,13 @@
     "noBalance": "Esta conta não tem saldo disponível: não é possível gastar nem transferir dela",
     "exceedsBalance": "O valor excede o saldo disponível",
     "noBalanceShort": "sem saldo",
-    "noBalancePocket": "Esta caixinha não tem dinheiro: não é possível pagar com ela"
+    "noBalancePocket": "Esta caixinha não tem dinheiro: não é possível pagar com ela",
+    "creditCards": "Cartões de crédito",
+    "creditAvailable": "Limite disponível: {{amount}}",
+    "noCreditShort": "sem limite",
+    "noCredit": "O cartão não tem limite disponível",
+    "exceedsCredit": "O valor ultrapassa o limite disponível do cartão",
+    "cardNoLimit": "Cartão sem limite definido: soma-se à dívida"
   },
   "kind": {
     "daily": "Diária",
@@ -370,7 +376,14 @@
     "chargeDeleted": "Gasto excluído",
     "pay": "Pagar",
     "viewDetail": "Ver detalhes",
-    "chooseSource": "Escolha uma conta, ou \"Não descontar de nenhuma conta\" se pagou por fora"
+    "chooseSource": "Escolha uma conta, ou \"Não descontar de nenhuma conta\" se pagou por fora",
+    "creditLimit": "Limite",
+    "creditLimitHint": "Limite total do cartão. Vazio = sem limite",
+    "cardOweHint": "0 se você não usou",
+    "ofLimit": "de {{limit}} de limite",
+    "chargeDefaultCategory": "Dívidas (padrão)",
+    "chargeCardHint": "Fica como despesa em Movimentações e usa o limite",
+    "cardPaymentHint": "Registrado como transferência para o cartão: as compras já contaram como despesa"
   },
   "debtType": {
     "credit_card": "Cartão de crédito",
@@ -455,7 +468,10 @@
     "pocketExists": "Já existe uma caixinha com esse nome nesta conta",
     "accountHasPockets": "A conta tem dinheiro em caixinhas; devolva-o à conta primeiro",
     "accountArchived": "A conta está arquivada",
-    "forecastDuplicate": "Esse item já está na previsão"
+    "forecastDuplicate": "Esse item já está na previsão",
+    "overCredit": "A compra ultrapassa o limite disponível do cartão ({{available}})",
+    "cardPurchasePaid": "Não é possível excluir a compra: parte dela já foi paga. Exclua esses pagamentos primeiro",
+    "creditLimitCardOnly": "O limite só se aplica a cartões de crédito"
   },
   "pwa": {
     "install": "Instalar app",

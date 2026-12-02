@@ -30,13 +30,23 @@
           d.currentBalance | money
         }}</strong>
       </div>
-      <div class="bar"><span [style.width.%]="d.progressPercent"></span></div>
-      <div class="foot">
-        <span
-          >{{ 'debt.paidPct' | translate: { pct: d.progressPercent } }} ·
-          {{ d.paidAmount | money }}</span
-        ><span>{{ 'debt.originalLabel' | translate }} {{ d.originalAmount | money }}</span>
-      </div>
+      @if (d.creditLimit != null) {
+        <!-- Tarjeta con cupo: la barra es el cupo usado -->
+        <div class="bar used"><span [style.width.%]="usedPct(d)"></span></div>
+        <div class="foot">
+          <span
+            ><b>{{ 'tx.creditAvailable' | translate: { amount: (d.availableCredit! | money) } }}</b></span
+          ><span>{{ 'debt.creditLimit' | translate }} {{ d.creditLimit | money }}</span>
+        </div>
+      } @else {
+        <div class="bar"><span [style.width.%]="d.progressPercent"></span></div>
+        <div class="foot">
+          <span
+            >{{ 'debt.paidPct' | translate: { pct: d.progressPercent } }} ·
+            {{ d.paidAmount | money }}</span
+          ><span>{{ 'debt.originalLabel' | translate }} {{ d.originalAmount | money }}</span>
+        </div>
+      }
     </section>
 
     @if (d.status === 'active') {

@@ -13,8 +13,12 @@
       [label]="'debt.fromWhere' | translate"
       [noneLabel]="'debt.noAccountOption' | translate"
       [hint]="
-        (form.controls.source.invalid && form.controls.source.touched ? 'debt.chooseSource' : 'debt.accountHint')
-          | translate
+        (form.controls.source.invalid && form.controls.source.touched
+          ? 'debt.chooseSource'
+          : debt.type === 'credit_card'
+            ? 'debt.cardPaymentHint'
+            : 'debt.accountHint'
+        ) | translate
       "
       [hintBad]="form.controls.source.invalid && form.controls.source.touched"
       [invalid]="form.controls.source.invalid && form.controls.source.touched"

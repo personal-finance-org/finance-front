@@ -32,7 +32,12 @@ export interface Ref { _id: string; name: string; type?: string; icon?: string; 
 export interface Transaction {
   _id: string; type: TxType; amount: number; date: string; description?: string; notes?: string;
   tags: string[]; kind?: ExpenseKind;
-  accountId: Ref; toAccountId?: Ref; categoryId?: Ref; pocketId?: Ref | null;
+  /** Vacía en compras con tarjeta de crédito (ver `cardId`). */
+  accountId?: Ref; toAccountId?: Ref; categoryId?: Ref; pocketId?: Ref | null;
+  /** Compra pagada con esta tarjeta de crédito. */
+  cardId?: Ref & { reference?: string };
+  /** Abono a esta deuda. Si es transferencia sin `toAccountId`, es un pago a tarjeta de crédito. */
+  debtId?: Ref | null;
 }
 export interface Paginated<T> { data: T[]; meta: { total: number; page: number; limit: number; pages: number }; }
 
@@ -53,6 +58,8 @@ export interface Debt {
   _id: string; name: string; creditor: string; reference?: string; type: DebtType;
   originalAmount: number; currentBalance: number; interestRateAnnual: number; minimumPayment: number;
   paymentDueDay?: number; status: 'active' | 'paid'; notes?: string; paidOffAt?: string;
+  /** Solo tarjetas de crédito: cupo total y lo que queda disponible (null = sin cupo definido). */
+  creditLimit?: number | null; availableCredit: number | null;
   paidAmount: number; progressPercent: number; paidThisMonth: number; minimumPaidThisMonth: boolean;
   minimumRemainingThisMonth: number; nextDueDate: string | null; estimatedMonthsToPayoff: number | null;
 }

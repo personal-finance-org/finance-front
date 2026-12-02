@@ -167,7 +167,13 @@
     "noBalance": "This account has no available balance: you can't spend or transfer from it",
     "exceedsBalance": "The amount exceeds the available balance",
     "noBalanceShort": "no balance",
-    "noBalancePocket": "This pocket has no money: you can't pay from it"
+    "noBalancePocket": "This pocket has no money: you can't pay from it",
+    "creditCards": "Credit cards",
+    "creditAvailable": "Available credit: {{amount}}",
+    "noCreditShort": "no credit",
+    "noCredit": "The card has no available credit",
+    "exceedsCredit": "The amount exceeds the card's available credit",
+    "cardNoLimit": "Card without a credit limit: added to its balance"
   },
   "kind": {
     "daily": "Daily",
@@ -370,7 +376,14 @@
     "chargeDeleted": "Charge deleted",
     "pay": "Pay",
     "viewDetail": "View details",
-    "chooseSource": "Choose an account, or \"Don't deduct from any account\" if you paid it elsewhere"
+    "chooseSource": "Choose an account, or \"Don't deduct from any account\" if you paid it elsewhere",
+    "creditLimit": "Credit limit",
+    "creditLimitHint": "Card's total credit limit. Empty = no limit",
+    "cardOweHint": "0 if you haven't used it",
+    "ofLimit": "of {{limit}} limit",
+    "chargeDefaultCategory": "Debts (default)",
+    "chargeCardHint": "Recorded as an expense in Transactions and uses available credit",
+    "cardPaymentHint": "Recorded as a transfer to the card: purchases were already counted as expenses"
   },
   "debtType": {
     "credit_card": "Credit card",
@@ -455,7 +468,10 @@
     "pocketExists": "A pocket with that name already exists in this account",
     "accountHasPockets": "The account has money in pockets; move it back to the account first",
     "accountArchived": "The account is archived",
-    "forecastDuplicate": "That item is already in the forecast"
+    "forecastDuplicate": "That item is already in the forecast",
+    "overCredit": "The purchase exceeds the card's available credit ({{available}})",
+    "cardPurchasePaid": "Can't delete the purchase: part of it was already paid. Delete those payments first",
+    "creditLimitCardOnly": "A credit limit only applies to credit cards"
   },
   "pwa": {
     "install": "Install app",

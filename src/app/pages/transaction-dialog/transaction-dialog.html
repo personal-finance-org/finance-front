@@ -23,6 +23,7 @@
       [class.full]="type() !== 'transfer'"
       formControlName="source"
       [accounts]="accounts()"
+      [cards]="type() === 'expense' ? cards() : []"
       [label]="
         (type() === 'income'
           ? 'tx.entersTo'
@@ -36,14 +37,23 @@
       [hint]="
         blockReason()
           ? (blockReason()! | translate)
-          : available() === null
-            ? ''
-            : ('tx.available' | translate) + ': ' + (available()! | money)
+          : selectedCard()
+            ? available() === null
+              ? ('tx.cardNoLimit' | translate)
+              : ('tx.creditAvailable' | translate: { amount: (available()! | money) })
+            : available() === null
+              ? ''
+              : ('tx.available' | translate) + ': ' + (available()! | money)
       "
       [hintBad]="!!blockReason()"
     />
 
-    @if (type() === 'transfer') {
+    @if (paidCard !== null) {
+      <mat-form-field>
+        <mat-label>{{ 'tx.goesTo' | translate }}</mat-label>
+        <input matInput [value]="'💳 ' + paidCard" disabled />
+      </mat-form-field>
+    } @else if (type() === 'transfer') {
       <mat-form-field>
         <mat-label>{{ 'tx.goesTo' | translate }}</mat-label>
         <mat-select formControlName="toAccountId">

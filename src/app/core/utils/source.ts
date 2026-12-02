@@ -1,7 +1,7 @@
 import { Account } from '../models/models';
 
 /**
- * Origen de un pago: una cuenta ("a:ID") o un bolsillo de esa cuenta ("p:ID").
+ * Origen de un pago: una cuenta ("a:ID"), un bolsillo de esa cuenta ("p:ID") o una tarjeta de crédito ("c:ID").
  * NO_SOURCE = la persona eligió "ninguna cuenta"; vacío = todavía no eligió.
  * Se usa como valor de los selectores para distinguir cuenta de bolsillo con un solo campo.
  */
@@ -21,3 +21,7 @@ export function parseSource(value: string, accounts: Account[]): ParsedSource | 
   }
   return null;
 }
+
+/** Tarjeta de crédito como origen de un gasto ("c:ID"; el ID es el de la deuda). */
+export const cardSource = (debtId: string) => `c:${debtId}`;
+export const cardIdOf = (value: string): string | null => (value.startsWith('c:') ? value.slice(2) : null);
