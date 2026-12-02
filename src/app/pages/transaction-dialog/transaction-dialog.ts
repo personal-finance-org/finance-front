@@ -94,7 +94,8 @@ export class TransactionDialog {
 
   constructor() {
     if (this.editing) {
-      this.form.controls.amount.disable(); this.form.controls.source.disable(); this.form.controls.toAccountId.disable();
+      // En edición no se puede cambiar tipo, monto ni cuentas (se deshabilitan desde el form, no con [disabled] en la plantilla).
+      for (const c of [this.form.controls.type, this.form.controls.amount, this.form.controls.source, this.form.controls.toAccountId]) c.disable({ emitEvent: false });
     }
     this.setRequired();
     this.form.controls.type.valueChanges.subscribe(() => {
