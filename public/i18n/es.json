@@ -509,5 +509,22 @@
     "type_withdraw": "Salió del bolsillo",
     "type_spend": "Pago de un gasto",
     "type_refund": "Gasto eliminado (plata devuelta)"
+  },
+  "lock": {
+    "section": "Bloqueo de la app",
+    "toggle": "Bloquear con Face ID / huella",
+    "hint": "Al abrir la app o volver a ella se pedirá la biometría de este dispositivo. Solo aplica en este dispositivo.",
+    "unsupported": "Este dispositivo o navegador no tiene Face ID, huella o bloqueo de pantalla disponible para la web (requiere HTTPS).",
+    "after": "Pedir de nuevo después de",
+    "immediately": "Al instante",
+    "minutes": "{{n}} min en segundo plano",
+    "enabled": "Bloqueo activado",
+    "disabled": "Bloqueo desactivado",
+    "cancelled": "No se confirmó la identidad; no hubo cambios",
+    "title": "Finanzas está bloqueada",
+    "hello": "Hola, {{name}}",
+    "unlock": "Desbloquear",
+    "failed": "No se pudo verificar. Inténtalo de nuevo.",
+    "usePassword": "Entrar con contraseña"
   }
 }
