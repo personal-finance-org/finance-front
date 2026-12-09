@@ -72,6 +72,13 @@ export class Api {
   addDebtCharge(id: string, b: object) { return this.post(`/debts/${id}/charges`, b); }
   deleteDebtPayment(id: string, paymentId: string) { return this.del(`/debts/${id}/payments/${paymentId}`); }
 
+  // pronóstico
+  forecast(month?: string) { return this.get<M.Forecast>('/forecast', { month }); }
+  createForecastItem(b: object) { return this.post<M.ForecastItem>('/forecast/items', b); }
+  createForecastItems(items: object[]) { return this.post<M.ForecastItem[]>('/forecast/items/bulk', { items }); }
+  updateForecastItem(id: string, b: object) { return this.patch<M.ForecastItem>(`/forecast/items/${id}`, b); }
+  deleteForecastItem(id: string) { return this.del(`/forecast/items/${id}`); }
+
   // reportes
   dashboard() { return this.get<M.Dashboard>('/reports/dashboard'); }
   monthly(month?: string) { return this.get<M.MonthlyReport>('/reports/monthly', { month }); }

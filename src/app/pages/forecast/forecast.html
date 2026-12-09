@@ -1,0 +1,225 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1>{{ 'fc.title' | translate }}</h1>
+      <p>{{ 'fc.subtitle' | translate }}</p>
+    </div>
+    <div class="actions">
+      <div class="picker">
+        <button matIconButton (click)="move(-1)" [attr.aria-label]="'rep.prevMonth' | translate">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+        <strong>{{ label() }}</strong>
+        <button matIconButton (click)="move(1)" [attr.aria-label]="'rep.nextMonth' | translate">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+      <button matButton="filled" (click)="add()">
+        <mat-icon>add</mat-icon> {{ 'fc.add' | translate }}
+      </button>
+    </div>
+  </div>
+
+  @if (f(); as r) {
+    <div class="grid cols-4">
+      <div class="card k">
+        <span class="muted">{{ 'fc.expectedExpense' | translate }}</span>
+        <b class="num expense">{{ r.summary.expectedExpense | money }}</b>
+        @if (r.summary.averageMonths) {
+          <small class="muted">{{
+            'fc.averageHint' | translate: { months: r.summary.averageMonths, value: (r.summary.averageExpense | money) }
+          }}</small>
+        }
+      </div>
+      <div class="card k">
+        <span class="muted">{{ 'fc.spentSoFar' | translate }}</span>
+        <b class="num">{{ r.summary.actualExpense | money }}</b>
+        @if (r.summary.expectedExpense) {
+          <div class="progress-track">
+            <span
+              [style.width.%]="min100(usedPercent())"
+              [style.background]="usedPercent() > 100 ? 'var(--expense)' : usedPercent() > 85 ? 'var(--warn)' : null"
+            ></span>
+          </div>
+          <small class="muted">
+            @if (r.summary.leftToSpend >= 0) {
+              {{ 'fc.leftToSpend' | translate: { value: (r.summary.leftToSpend | money) } }}
+            } @else {
+              <span class="expense">{{ 'fc.overBy' | translate: { value: (abs(r.summary.leftToSpend) | money) } }}</span>
+            }
+          </small>
+        }
+      </div>
+      <div class="card k">
+        <span class="muted">{{ 'fc.pending' | translate }}</span>
+        <b class="num">{{ r.summary.pendingExpense | money }}</b>
+        <small class="muted">{{ 'fc.pendingHint' | translate }}</small>
+      </div>
+      <div class="card k">
+        <span class="muted">{{ 'fc.expectedNet' | translate }}</span>
+        <b class="num" [class.income]="r.summary.expectedNet >= 0" [class.expense]="r.summary.expectedNet < 0">{{
+          r.summary.expectedNet | money
+        }}</b>
+        <small class="muted">{{
+          'fc.expectedIncomeHint' | translate: { value: (r.summary.expectedIncome | money) }
+        }}</small>
+      </div>
+    </div>
+
+    <section class="card table-card">
+      <h2>
+        {{ 'fc.expenseItems' | translate }}
+        <span class="count muted">{{ expenses().length }}</span>
+      </h2>
+      @if (expenses().length) {
+        <ng-container *ngTemplateOutlet="table; context: { $implicit: expenses(), type: 'expense' }" />
+      } @else {
+        <p class="muted hint">{{ 'fc.emptyExpenses' | translate }}</p>
+      }
+    </section>
+
+    <section class="card table-card">
+      <h2>
+        {{ 'fc.incomeItems' | translate }}
+        <span class="count muted">{{ incomes().length }}</span>
+      </h2>
+      @if (incomes().length) {
+        <ng-container *ngTemplateOutlet="table; context: { $implicit: incomes(), type: 'income' }" />
+      } @else {
+        <p class="muted hint">{{ 'fc.emptyIncome' | translate }}</p>
+      }
+    </section>
+
+    <div class="grid cols-2 main">
+        <section class="card">
+          <h2>
+            <mat-icon>lightbulb</mat-icon> {{ 'fc.suggestions' | translate }}
+            <span class="spacer"></span>
+            @if (r.suggestions.length > 1) {
+              <button matButton (click)="acceptAll()">{{ 'fc.addAll' | translate }}</button>
+            }
+          </h2>
+          <p class="muted hint">{{ 'fc.suggestionsHint' | translate }}</p>
+          @for (s of r.suggestions; track s.source + s.sourceId) {
+            <div class="item">
+              <mat-icon class="src">{{ sourceIcon[s.source] }}</mat-icon>
+              <div class="main">
+                <b>{{ s.name }}</b>
+                <small class="muted">
+                  {{ 'fc.source.' + s.source | translate }}
+                  @if (s.source === 'recurring' && s.detail) {
+                    · {{ 'frequency.' + s.detail | translate }}
+                  } @else if (s.detail) {
+                    · {{ s.detail }}
+                  }
+                  @if (s.categoryName && s.source !== 'budget') {
+                    · {{ s.categoryIcon }} {{ s.categoryName }}
+                  }
+                </small>
+              </div>
+              <span class="num amt">{{ s.amount | money }}</span>
+              <button matIconButton (click)="accept(s)" [attr.aria-label]="'fc.addThis' | translate">
+                <mat-icon>add_circle</mat-icon>
+              </button>
+              <button matIconButton (click)="customize(s)" [attr.aria-label]="'fc.addAdjust' | translate">
+                <mat-icon>tune</mat-icon>
+              </button>
+            </div>
+          } @empty {
+            <p class="muted hint">{{ 'fc.noSuggestions' | translate }}</p>
+          }
+        </section>
+
+        <section class="card">
+          <h2><mat-icon>compare_arrows</mat-icon> {{ 'fc.vsActual' | translate }}</h2>
+          @if (r.byCategory.length) {
+            <div class="cmp head muted">
+              <span>{{ 'tx.category' | translate }}</span><span>{{ 'fc.forecast' | translate }}</span
+              ><span>{{ 'fc.actual' | translate }}</span><span>{{ 'fc.difference' | translate }}</span>
+            </div>
+            @for (c of r.byCategory; track c.categoryId) {
+              <div class="cmp">
+                <span
+                  >{{ c.icon }} {{ c.name ?? ('fc.noCategory' | translate) }}
+                  @if (c.unplanned) {
+                    <span class="chip warn">{{ 'fc.unplanned' | translate }}</span>
+                  }
+                </span>
+                <span class="num">{{ c.forecast | money }}</span>
+                <span class="num">{{ c.categoryId ? (c.actual | money) : '—' }}</span>
+                <span class="num" [class.expense]="c.categoryId && c.difference < 0" [class.income]="c.categoryId && c.difference >= 0">{{
+                  c.categoryId ? (c.difference | money) : '—'
+                }}</span>
+              </div>
+            }
+          } @else {
+            <p class="muted hint">{{ 'fc.noComparison' | translate }}</p>
+          }
+        </section>
+    </div>
+  }
+</div>
+
+<ng-template #table let-rows let-type="type">
+  <div class="table-wrap">
+    <table class="fc-table">
+      <thead>
+        <tr>
+          <th>{{ 'fc.col.concept' | translate }}</th>
+          <th>{{ 'fc.col.origin' | translate }}</th>
+          <th>{{ 'tx.category' | translate }}</th>
+          <th>{{ 'fc.col.period' | translate }}</th>
+          <th class="n">{{ 'fc.col.expected' | translate }}</th>
+          <th class="n">{{ (type === 'expense' ? 'fc.col.paid' : 'fc.col.received') | translate }}</th>
+          <th class="n">{{ (type === 'expense' ? 'fc.col.pending' : 'fc.col.toReceive') | translate }}</th>
+          <th>{{ 'fc.col.status' | translate }}</th>
+          <th class="act"></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (i of rows; track i._id) {
+          <tr>
+            <td class="concept">
+              <span class="name">{{ i.name }}</span>
+              @if (i.notes) {
+                <span class="note muted">{{ i.notes }}</span>
+              }
+              @if (i.sourceAmount !== null) {
+                <button type="button" class="link" (click)="syncAmount(i)">
+                  {{ 'fc.sourceChanged' | translate: { value: (i.sourceAmount | money) } }}
+                </button>
+              }
+            </td>
+            <td class="muted">{{ (i.source ? 'fc.source.' + i.source : 'fc.source.manual') | translate }}</td>
+            <td class="muted">{{ i.category ? i.category.name : '—' }}</td>
+            <td class="muted">{{ (i.fixed ? 'fc.fixed' : 'fc.once') | translate }}</td>
+            <td class="n num strong">{{ i.amount | money }}</td>
+            <td class="n num">{{ i.actual === null ? '—' : (i.actual | money) }}</td>
+            <td class="n num">{{ i.actual === null ? '—' : (i.remaining | money) }}</td>
+            <td>
+              <span class="status" [class]="i.status">{{ 'fc.status.' + i.status | translate }}</span>
+            </td>
+            <td class="act">
+              <button matIconButton [matMenuTriggerFor]="m" [attr.aria-label]="'common.actions' | translate">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #m="matMenu">
+                <button mat-menu-item (click)="edit(i)"><mat-icon>edit</mat-icon> {{ 'common.edit' | translate }}</button>
+                <button mat-menu-item (click)="remove(i)"><mat-icon>delete</mat-icon> {{ 'common.delete' | translate }}</button>
+              </mat-menu>
+            </td>
+          </tr>
+        }
+      </tbody>
+      <tfoot>
+        <tr>
+          <td colspan="4">{{ 'fc.col.total' | translate }}</td>
+          <td class="n num">{{ sumOf(rows, 'amount') | money }}</td>
+          <td class="n num">{{ sumOf(rows, 'actual') | money }}</td>
+          <td class="n num">{{ sumPending(rows) | money }}</td>
+          <td colspan="2"></td>
+        </tr>
+      </tfoot>
+    </table>
+  </div>
+</ng-template>

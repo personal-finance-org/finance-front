@@ -28,6 +28,7 @@ const SERVER_MESSAGES: [RegExp, string, string[]?][] = [
   [/^La deuda ya está pagada/, 'err.debtPaid'],
   [/^La deuda tiene abonos/, 'err.debtHasPayments'],
   [/^El saldo de la deuda cambió/, 'err.debtChanged'],
+  [/^Ese concepto ya está en el pronóstico/, 'err.forecastDuplicate'],
   [/^Token/, 'err.session'],
   [/no encontrad[oa]/, 'err.notFound'],
   [/^Este pago ya fue registrado/, 'err.alreadyPaid'],

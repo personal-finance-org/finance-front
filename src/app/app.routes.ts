@@ -17,6 +17,7 @@ export const routes: Routes = [
       { path: 'deudas', title: 'nav.debts', loadComponent: () => import('./pages/debts/debts').then((m) => m.DebtsPage) },
       { path: 'deudas/:id', title: 'nav.debt', loadComponent: () => import('./pages/debt-detail/debt-detail').then((m) => m.DebtDetailPage) },
       { path: 'perfil', title: 'nav.profile', loadComponent: () => import('./pages/profile/profile').then((m) => m.ProfilePage) },
+      { path: 'pronostico', title: 'nav.forecast', loadComponent: () => import('./pages/forecast/forecast').then((m) => m.ForecastPage) },
       { path: 'reportes', title: 'nav.reports', loadComponent: () => import('./pages/reports/reports').then((m) => m.ReportsPage) },
     ],
   },
