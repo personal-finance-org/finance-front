@@ -1,0 +1,86 @@
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { MatButton } from '@angular/material/button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+import { MatFormField, MatHint, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatOption, MatSelect } from '@angular/material/select';
+import { TranslatePipe } from '@ngx-translate/core';
+import { Category, ForecastItem, ForecastSuggestion } from '../../core/models/models';
+import { Api } from '../../core/services/api';
+import { Notify } from '../../core/services/notify';
+import { MoneyInput } from '../../shared/money-input/money-input';
+
+export interface ForecastDialogData {
+  /** Mes que se está viendo ("YYYY-MM"). */
+  month: string;
+  /** Concepto a editar. */
+  item?: ForecastItem;
+  /** Sugerencia que se va a agregar (se puede ajustar el valor antes de guardar). */
+  suggestion?: ForecastSuggestion;
+}
+
+@Component({
+  selector: 'app-forecast-dialog',
+  imports: [MoneyInput, ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatButtonToggleGroup, MatButtonToggle, MatFormField, MatLabel, MatHint, MatPrefix, MatInput, MatSelect, MatOption, TranslatePipe],
+  templateUrl: './forecast-dialog.html',
+})
+export class ForecastDialog {
+  protected readonly ref = inject(MatDialogRef<ForecastDialog, boolean>);
+  protected readonly data = inject<ForecastDialogData>(MAT_DIALOG_DATA);
+  private readonly api = inject(Api);
+  private readonly notify = inject(Notify);
+  private readonly fb = inject(FormBuilder).nonNullable;
+  private readonly item = this.data.item;
+  private readonly sug = this.data.suggestion;
+
+  protected readonly categories = signal<Category[]>([]);
+  protected readonly form = this.fb.group({
+    type: [(this.item?.type ?? this.sug?.type ?? 'expense') as 'income' | 'expense'],
+    name: [this.item?.name ?? this.sug?.name ?? '', [Validators.required, Validators.maxLength(80)]],
+    amount: [this.item?.amount ?? this.sug?.amount ?? (null as number | null), [Validators.required, Validators.min(0.01)]],
+    categoryId: [this.item?.category?._id ?? this.sug?.categoryId ?? ''],
+    repeat: [(this.item ? (this.item.fixed ? 'fixed' : 'once') : 'fixed') as 'fixed' | 'once'],
+    notes: [this.item?.notes ?? ''],
+  });
+  private readonly type = toSignal(this.form.controls.type.valueChanges, { initialValue: this.form.controls.type.value });
+  protected readonly typeCategories = computed(() => this.categories().filter((c) => c.type === this.type()));
+  /** Los conceptos que vienen de una sugerencia se miden contra su origen: la categoría es solo informativa. */
+  protected readonly linked = !!(this.item?.source ?? this.sug);
+
+  constructor() {
+    this.api.categories().then((c) => this.categories.set(c));
+    this.form.controls.type.valueChanges.subscribe(() => this.form.patchValue({ categoryId: '' }));
+  }
+
+  protected async save() {
+    if (this.form.invalid) { this.form.markAllAsTouched(); return; }
+    const v = this.form.getRawValue();
+    const once = v.repeat === 'once';
+    const body: Record<string, unknown> = {
+      name: v.name.trim(),
+      amount: Number(v.amount),
+      notes: v.notes || undefined,
+      month: once ? (this.item?.month ?? this.data.month) : null,
+    };
+    if (this.item) {
+      body['categoryId'] = v.categoryId || null;
+      if (!once && !this.item.fixed) body['startMonth'] = this.item.month ?? this.data.month;
+    } else {
+      Object.assign(body, {
+        type: v.type,
+        categoryId: v.categoryId || undefined,
+        startMonth: once ? undefined : this.data.month,
+        source: this.sug?.source,
+        sourceId: this.sug?.sourceId,
+      });
+    }
+    const ok = await this.notify.attempt(
+      () => (this.item ? this.api.updateForecastItem(this.item._id, body) : this.api.createForecastItem(body)),
+      this.item ? 'fc.updated' : 'fc.created',
+    );
+    if (ok) this.ref.close(true);
+  }
+}

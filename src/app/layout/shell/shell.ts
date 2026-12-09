@@ -35,6 +35,7 @@ export class Shell {
     { path: '/categorias', label: 'nav.categories', icon: 'category' },
     { path: '/frecuentes', label: 'nav.recurring', icon: 'event_repeat' },
     { path: '/deudas', label: 'nav.debts', icon: 'credit_score' },
+    { path: '/pronostico', label: 'nav.forecast', icon: 'query_stats' },
     { path: '/reportes', label: 'nav.reports', icon: 'monitoring' },
   ];
 

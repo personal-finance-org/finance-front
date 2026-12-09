@@ -77,9 +77,9 @@
             <b>{{ t.description || t.categoryId?.name || ('tx.typeTransfer' | translate) }}</b>
             <div class="meta muted">
               @if (t.type === 'transfer') {
-                {{ t.accountId.name }} → {{ t.toAccountId?.name }}
+                {{ t.accountId?.name ?? '💳' }} → {{ t.toAccountId?.name }}
               } @else {
-                {{ t.categoryId?.icon }} {{ t.categoryId?.name }} · {{ t.accountId.name }}
+                {{ t.categoryId?.icon }} {{ t.categoryId?.name }} · {{ t.accountId?.name ?? '💳' }}
               }
               @if (t.pocketId) {
                 <span class="chip pk">{{ t.pocketId.icon || '👛' }} {{ t.pocketId.name }}</span>

@@ -90,3 +90,37 @@ export interface Dashboard {
   upcomingRecurringExpenses: { id: string; name: string; amount: number; nextDueDate: string }[];
   debtsTotal: number; debtsMinimumTotal: number;
 }
+
+// pronóstico mensual
+export type ForecastSource = 'recurring' | 'debt' | 'budget';
+export type ForecastStatus = 'pending' | 'partial' | 'done' | 'untracked';
+export interface ForecastItem {
+  _id: string; type: 'income' | 'expense'; name: string; amount: number; notes?: string;
+  categoryId?: string; category: Ref | null;
+  /** "YYYY-MM" si es solo de un mes; null si es fija (todos los meses). */
+  month: string | null; startMonth: string; fixed: boolean;
+  source?: ForecastSource; sourceId?: string;
+  /** Lo real del mes (null = no se puede medir: sin categoría ni origen). */
+  actual: number | null; remaining: number; status: ForecastStatus;
+  /** Si el origen (mínimo, presupuesto, gasto frecuente) cambió de valor: el valor nuevo. */
+  sourceAmount: number | null;
+}
+export interface ForecastSuggestion {
+  source: ForecastSource; sourceId: string; name: string; amount: number; type: 'income' | 'expense';
+  categoryId?: string; categoryName?: string; categoryIcon?: string; detail?: string;
+}
+export interface ForecastCategoryRow {
+  categoryId: string | null; name: string | null; icon?: string;
+  forecast: number; actual: number; difference: number; unplanned: boolean;
+}
+export interface Forecast {
+  month: string;
+  summary: {
+    expectedExpense: number; expectedIncome: number; expectedNet: number;
+    actualExpense: number; actualIncome: number; pendingExpense: number; leftToSpend: number;
+    averageExpense: number; averageIncome: number; averageMonths: number;
+  };
+  items: ForecastItem[];
+  suggestions: ForecastSuggestion[];
+  byCategory: ForecastCategoryRow[];
+}

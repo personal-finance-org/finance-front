@@ -1,0 +1,192 @@
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: var(--mat-sys-surface-container);
+  border-radius: 99px;
+  padding: 2px 6px;
+  strong {
+    min-width: 130px;
+    text-align: center;
+  }
+}
+.k {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  b {
+    font-size: 26px;
+    letter-spacing: -0.02em;
+  }
+  small {
+    font-size: 12px;
+  }
+}
+.main {
+  align-items: start;
+}
+h2 .spacer {
+  flex: 1;
+}
+h2 .total {
+  font: var(--mat-sys-title-medium);
+}
+.hint {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+.item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  &:last-of-type {
+    border-bottom: 0;
+  }
+  .src {
+    color: var(--mat-sys-on-surface-variant);
+    flex: none;
+  }
+  .main {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .amt {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+}
+.cmp {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr 1fr;
+  gap: 8px;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--mat-sys-outline-variant);
+  font-size: 14px;
+  > :nth-child(n + 2) {
+    text-align: right;
+  }
+  &.head {
+    font-size: 12px;
+  }
+  .chip {
+    margin-left: 4px;
+  }
+}
+
+// ---- tablas de conceptos (gastos / ingresos esperados)
+.table-card {
+  padding: 18px 0 8px;
+  h2 {
+    padding: 0 20px;
+    .count {
+      font: var(--mat-sys-label-medium);
+      background: var(--mat-sys-surface-container-high);
+      border-radius: 99px;
+      padding: 1px 8px;
+    }
+  }
+  .hint {
+    padding: 0 20px 12px;
+  }
+}
+.table-wrap {
+  overflow-x: auto;
+}
+.fc-table {
+  width: 100%;
+  min-width: 860px;
+  border-collapse: collapse;
+  font-size: 14px;
+  th,
+  td {
+    padding: 10px 12px;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--mat-sys-outline-variant);
+    white-space: nowrap;
+  }
+  th:first-child,
+  td:first-child {
+    padding-left: 20px;
+  }
+  thead th {
+    font: var(--mat-sys-label-medium);
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--mat-sys-on-surface-variant);
+    background: var(--mat-sys-surface-container);
+  }
+  tbody tr:hover {
+    background: var(--mat-sys-surface-container);
+  }
+  .n {
+    text-align: right;
+  }
+  .strong {
+    font-weight: 600;
+  }
+  .act {
+    width: 48px;
+    padding: 0 8px 0 0;
+    text-align: right;
+  }
+  .concept {
+    white-space: normal;
+    min-width: 180px;
+    .name {
+      display: block;
+      font-weight: 500;
+    }
+    .note {
+      display: block;
+      font-size: 12px;
+    }
+  }
+  .link {
+    display: block;
+    margin-top: 2px;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--mat-sys-primary);
+    font: var(--mat-sys-label-small);
+    cursor: pointer;
+    text-decoration: underline;
+  }
+  tfoot td {
+    font-weight: 600;
+    border-bottom: 0;
+    border-top: 2px solid var(--mat-sys-outline-variant);
+  }
+}
+.status {
+  display: inline-block;
+  font: var(--mat-sys-label-small);
+  padding: 2px 8px;
+  border-radius: 4px;
+  border: 1px solid var(--mat-sys-outline-variant);
+  color: var(--mat-sys-on-surface-variant);
+  &.done {
+    color: var(--income);
+    border-color: currentColor;
+  }
+  &.partial {
+    color: var(--warn);
+    border-color: currentColor;
+  }
+  &.pending {
+    color: var(--mat-sys-on-surface);
+  }
+}

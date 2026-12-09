@@ -1,0 +1,47 @@
+<h2 mat-dialog-title>{{ (data.item ? 'fc.editTitle' : 'fc.newTitle') | translate }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-grid" id="fcform" (ngSubmit)="save()">
+    @if (!data.item && !data.suggestion) {
+      <mat-button-toggle-group class="full" formControlName="type" [hideSingleSelectionIndicator]="true">
+        <mat-button-toggle value="expense">{{ 'fc.typeExpense' | translate }}</mat-button-toggle>
+        <mat-button-toggle value="income">{{ 'fc.typeIncome' | translate }}</mat-button-toggle>
+      </mat-button-toggle-group>
+    }
+    <mat-form-field class="full"
+      ><mat-label>{{ 'fc.name' | translate }}</mat-label
+      ><input
+        matInput
+        formControlName="name"
+        [placeholder]="(form.controls.type.value === 'income' ? 'fc.namePlaceholderIncome' : 'fc.namePlaceholder') | translate"
+    /></mat-form-field>
+    <mat-form-field
+      ><mat-label>{{ 'fc.amount' | translate }}</mat-label
+      ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="amount"
+    /></mat-form-field>
+    <mat-form-field
+      ><mat-label>{{ 'fc.repeat' | translate }}</mat-label>
+      <mat-select formControlName="repeat">
+        <mat-option value="fixed">{{ 'fc.repeatFixed' | translate }}</mat-option>
+        <mat-option value="once">{{ 'fc.repeatOnce' | translate }}</mat-option>
+      </mat-select></mat-form-field
+    >
+    <mat-form-field class="full"
+      ><mat-label>{{ 'tx.category' | translate }}</mat-label>
+      <mat-select formControlName="categoryId">
+        <mat-option value="">{{ 'fc.noCategory' | translate }}</mat-option>
+        @for (c of typeCategories(); track c._id) {
+          <mat-option [value]="c._id">{{ c.icon }} {{ c.name }}</mat-option>
+        }
+      </mat-select>
+      <mat-hint>{{ (linked ? 'fc.categoryHintLinked' : 'fc.categoryHint') | translate }}</mat-hint></mat-form-field
+    >
+    <mat-form-field class="full"
+      ><mat-label>{{ 'tx.notes' | translate }}</mat-label
+      ><input matInput formControlName="notes"
+    /></mat-form-field>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="fcform">{{ 'common.save' | translate }}</button>
+</mat-dialog-actions>

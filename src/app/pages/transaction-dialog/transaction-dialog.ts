@@ -40,7 +40,7 @@ export class TransactionDialog {
   protected readonly form = this.fb.group({
     type: [(this.data?.type ?? 'expense') as TxType],
     amount: [this.data?.amount ?? (null as number | null), [Validators.required, Validators.min(0.01)]],
-    source: [this.data ? (this.data.pocketId ? pocketSource(this.data.pocketId._id) : accountSource(this.data.accountId._id)) : '', Validators.required],
+    source: [this.data ? (this.data.pocketId ? pocketSource(this.data.pocketId._id) : this.data.accountId ? accountSource(this.data.accountId._id) : '') : '', Validators.required],
     toAccountId: [this.data?.toAccountId?._id ?? ''],
     categoryId: [this.data?.categoryId?._id ?? ''],
     date: [this.data ? toDateInput(this.data.date) : todayStr(), Validators.required],
