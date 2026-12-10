@@ -569,7 +569,7 @@
     "emptyIncome": "Adicione seu salário ou outras receitas para ver quanto sobraria.",
     "suggestions": "Sugestões",
     "addAll": "Adicionar todas",
-    "suggestionsHint": "Vêm dos seus orçamentos, mínimos de dívidas e despesas recorrentes. Nada é adicionado sozinho: você decide.",
+    "suggestionsHint": "Vêm dos seus orçamentos, mínimos de dívidas e despesas recorrentes (agrupadas por categoria). Nada é adicionado sozinho: você decide.",
     "noSuggestions": "Não há mais sugestões: você já adicionou tudo o que encontramos.",
     "addThis": "Adicionar",
     "addAdjust": "Adicionar ajustando o valor",
@@ -594,7 +594,8 @@
       "recurring": "Despesa recorrente",
       "debt": "Mínimo da dívida",
       "budget": "Orçamento da categoria",
-      "manual": "Manual"
+      "manual": "Manual",
+      "category": "Pagamentos recorrentes da categoria"
     },
     "col": {
       "concept": "Item",
@@ -607,6 +608,20 @@
       "toReceive": "A receber",
       "status": "Status",
       "total": "Total"
+    },
+    "recurringCount": "{{count}} pagamentos recorrentes",
+    "showPayments": "Ver pagamentos",
+    "hidePayments": "Ocultar pagamentos",
+    "recurringInCategory": "Pagamentos recorrentes",
+    "paymentsMade": "Pagamentos do mês",
+    "paymentsReceived": "Recebido no mês",
+    "noPayments": "Ainda não há pagamentos este mês.",
+    "noDescription": "Sem descrição",
+    "otherPayments": "Outros pagamentos da categoria",
+    "payStatus": {
+      "done": "Pago",
+      "partial": "Parcial",
+      "pending": "Pendente"
     }
   }
 }

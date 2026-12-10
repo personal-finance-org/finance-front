@@ -569,7 +569,7 @@
     "emptyIncome": "Add your salary or other income to see what you'd have left.",
     "suggestions": "Suggestions",
     "addAll": "Add all",
-    "suggestionsHint": "From your budgets, debt minimums and recurring expenses. Nothing is added automatically: you decide.",
+    "suggestionsHint": "From your budgets, debt minimums and recurring expenses (grouped by category). Nothing is added automatically: you decide.",
     "noSuggestions": "No more suggestions: you've added everything we found.",
     "addThis": "Add",
     "addAdjust": "Add with a different amount",
@@ -594,7 +594,8 @@
       "recurring": "Recurring expense",
       "debt": "Debt minimum",
       "budget": "Category budget",
-      "manual": "Manual"
+      "manual": "Manual",
+      "category": "Category recurring payments"
     },
     "col": {
       "concept": "Item",
@@ -607,6 +608,20 @@
       "toReceive": "To receive",
       "status": "Status",
       "total": "Total"
+    },
+    "recurringCount": "{{count}} recurring payments",
+    "showPayments": "Show payments",
+    "hidePayments": "Hide payments",
+    "recurringInCategory": "Recurring payments",
+    "paymentsMade": "Payments this month",
+    "paymentsReceived": "Received this month",
+    "noPayments": "No payments yet this month.",
+    "noDescription": "No description",
+    "otherPayments": "Other payments in this category",
+    "payStatus": {
+      "done": "Paid",
+      "partial": "Partial",
+      "pending": "Pending"
     }
   }
 }
