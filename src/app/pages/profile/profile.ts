@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MatFormField, MatHint, MatLabel, MatSuffix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
@@ -12,6 +13,7 @@ import { AppLock, LOCK_TIMEOUTS, LockTimeout } from '../../core/services/app-loc
 import { Auth } from '../../core/services/auth';
 import { CURRENCIES, I18n, LANGS } from '../../core/i18n/i18n';
 import { Notify } from '../../core/services/notify';
+import { Theme, ThemePref, THEMES } from '../../core/services/theme';
 import { strongPassword } from '../../core/utils/password';
 import { PasswordRules } from '../../shared/password-rules/password-rules';
 
@@ -20,7 +22,7 @@ const sameAsNew = (g: AbstractControl): ValidationErrors | null =>
 
 @Component({
   selector: 'app-profile',
-  imports: [ReactiveFormsModule, MatFormField, MatLabel, MatHint, MatSuffix, MatInput, MatSelect, MatOption, MatSlideToggle, MatButton, MatIcon, TranslatePipe, PasswordRules],
+  imports: [ReactiveFormsModule, MatFormField, MatLabel, MatHint, MatSuffix, MatInput, MatSelect, MatOption, MatSlideToggle, MatButton, MatButtonToggleGroup, MatButtonToggle, MatIcon, TranslatePipe, PasswordRules],
   templateUrl: './profile.html',
   styleUrl: './profile.scss',
 })
@@ -32,6 +34,8 @@ export class ProfilePage {
   private readonly notify = inject(Notify);
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly langs = LANGS;
+  protected readonly theme = inject(Theme);
+  protected readonly themes = THEMES;
 
   /** Monedas con su nombre en el idioma activo (ej. "COP · peso colombiano"). */
   protected readonly currencies = computed(() => {
@@ -62,6 +66,12 @@ export class ProfilePage {
   /** El idioma se guarda en el perfil y se aplica al instante. */
   protected async changeLanguage(language: string) {
     await this.notify.attempt(() => this.auth.updateProfile({ language }), 'profile.saved');
+  }
+
+  /** Se aplica al instante y se guarda en el perfil para los demás dispositivos. */
+  protected async changeTheme(theme: ThemePref) {
+    this.theme.use(theme);
+    await this.notify.attempt(() => this.auth.updateProfile({ theme }), 'profile.saved');
   }
 
   protected async changeCurrency(currency: string) {

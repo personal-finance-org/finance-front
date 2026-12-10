@@ -4,9 +4,9 @@ export type AccountType = 'cash' | 'bank' | 'savings' | 'wallet' | 'investment';
 export type Frequency = 'weekly' | 'biweekly' | 'monthly' | 'yearly';
 export type DebtType = 'credit_card' | 'loan' | 'mortgage' | 'vehicle' | 'personal' | 'store' | 'other';
 
-export interface User { id: string; email: string; name: string; language: 'es' | 'en' | 'pt-BR' | null; currency: string; }
+export interface User { id: string; email: string; name: string; language: 'es' | 'en' | 'pt-BR' | null; currency: string; theme: 'light' | 'dark' | 'system' | null; }
 /** Respuesta de GET/PATCH /users/me (documento de Mongo). */
-export interface ProfileDoc { _id: string; email: string; name: string; language?: 'es' | 'en' | 'pt-BR'; currency: string; }
+export interface ProfileDoc { _id: string; email: string; name: string; language?: 'es' | 'en' | 'pt-BR'; currency: string; theme?: 'light' | 'dark' | 'system'; }
 export interface Session { accessToken: string; user: User; }
 
 /** Plata apartada dentro de una cuenta: no se puede gastar hasta sacarla. */

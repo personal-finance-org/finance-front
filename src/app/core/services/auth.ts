@@ -2,16 +2,18 @@ import { Injectable, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Api } from './api';
 import { I18n } from '../i18n/i18n';
+import { Theme } from './theme';
 import { ProfileDoc, Session, User } from '../models/models';
 
 const KEY = 'finanzas.session';
-const toUser = (d: ProfileDoc): User => ({ id: d._id, email: d.email, name: d.name, language: d.language ?? null, currency: d.currency });
+const toUser = (d: ProfileDoc): User => ({ id: d._id, email: d.email, name: d.name, language: d.language ?? null, currency: d.currency, theme: d.theme ?? null });
 
 @Injectable({ providedIn: 'root' })
 export class Auth {
   private readonly api = inject(Api);
   private readonly router = inject(Router);
   private readonly i18n = inject(I18n);
+  private readonly theme = inject(Theme);
 
   private readonly session = signal<Session | null>(this.restore());
   readonly user = computed<User | null>(() => this.session()?.user ?? null);
@@ -43,7 +45,7 @@ export class Auth {
   }
 
   /** Actualiza nombre, idioma o moneda. */
-  async updateProfile(patch: { name?: string; language?: string; currency?: string }) {
+  async updateProfile(patch: { name?: string; language?: string; currency?: string; theme?: string }) {
     await this.setUser(toUser(await this.api.updateMe(patch)));
   }
 
@@ -64,9 +66,10 @@ export class Auth {
     await this.applyPrefs(user);
   }
 
-  /** Idioma y moneda del perfil (si no tiene idioma elegido se conserva el detectado del navegador). */
+  /** Idioma, moneda y tema del perfil (si no tiene idioma o tema elegido se conserva el de este navegador). */
   private async applyPrefs(u: User) {
     this.i18n.currency.set(u.currency || 'COP');
+    if (u.theme) this.theme.use(u.theme);
     if (u.language) await this.i18n.use(u.language); // también lo recuerda como elección de la persona
   }
 
@@ -77,7 +80,7 @@ export class Auth {
   private restore(): Session | null {
     try {
       const s = JSON.parse(localStorage.getItem(KEY) ?? 'null') as Session | null;
-      if (s?.user) { s.user.language ??= null; s.user.currency ??= 'COP'; }
+      if (s?.user) { s.user.language ??= null; s.user.currency ??= 'COP'; s.user.theme ??= null; }
       return s;
     } catch { return null; }
   }

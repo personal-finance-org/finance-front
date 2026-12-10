@@ -33,3 +33,20 @@
   font-size: 13px;
   color: var(--mat-sys-on-surface-variant);
 }
+
+.theme {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  .theme-label {
+    font: var(--mat-sys-body-small);
+    color: var(--mat-sys-on-surface-variant);
+  }
+  mat-icon {
+    vertical-align: -6px;
+    margin-right: 4px;
+  }
+  small {
+    font-size: 12px;
+  }
+}

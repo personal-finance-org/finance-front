@@ -90,7 +90,12 @@
     "confirmPassword": "Confirm new password",
     "mismatch": "Passwords don't match",
     "updatePassword": "Update password",
-    "passwordChanged": "Password updated"
+    "passwordChanged": "Password updated",
+    "theme": "Theme",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "theme_system": "System",
+    "themeHint": "\"System\" follows your device's light or dark mode"
   },
   "dash": {
     "hello": "Hi, {{name}}",
