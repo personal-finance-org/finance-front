@@ -231,7 +231,13 @@
     "name": "Nome",
     "icon": "Ícone (emoji)",
     "monthlyBudget": "Orçamento mensal",
-    "budgetHint": "Opcional · avisamos quando você ultrapassar"
+    "budgetHint": "Opcional · avisamos quando você ultrapassar",
+    "spentThisMonth": "gasto este mês",
+    "receivedThisMonth": "recebido este mês",
+    "txCount": "{{count}} movimentações",
+    "txCountOne": "1 movimentação",
+    "noTxThisMonth": "Sem movimentações este mês",
+    "viewTx": "Ver movimentações deste mês"
   },
   "rec": {
     "title": "Despesas recorrentes",
@@ -363,7 +369,8 @@
     "deleteChargeMessage": "O saldo da dívida diminui nesse valor.",
     "chargeDeleted": "Gasto excluído",
     "pay": "Pagar",
-    "viewDetail": "Ver detalhes"
+    "viewDetail": "Ver detalhes",
+    "chooseSource": "Escolha uma conta, ou \"Não descontar de nenhuma conta\" se pagou por fora"
   },
   "debtType": {
     "credit_card": "Cartão de crédito",
@@ -594,7 +601,8 @@
       "pending": "Pendente",
       "partial": "Parcial",
       "done": "Cumprido",
-      "untracked": "Sem acompanhamento"
+      "untracked": "Sem acompanhamento",
+      "unplanned": "Não planejado"
     },
     "source": {
       "recurring": "Despesa recorrente",
@@ -628,6 +636,9 @@
       "done": "Pago",
       "partial": "Parcial",
       "pending": "Pendente"
-    }
+    },
+    "includesUnplanned": "Inclui {{value}} não planejado",
+    "unplannedHint": "Gasto deste mês sem item na previsão",
+    "addToForecast": "Adicionar à previsão"
   }
 }

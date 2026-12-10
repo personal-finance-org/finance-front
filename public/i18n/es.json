@@ -231,7 +231,13 @@
     "name": "Nombre",
     "icon": "Ícono (emoji)",
     "monthlyBudget": "Presupuesto mensual",
-    "budgetHint": "Opcional · te avisamos cuando lo excedas"
+    "budgetHint": "Opcional · te avisamos cuando lo excedas",
+    "spentThisMonth": "gastado este mes",
+    "receivedThisMonth": "recibido este mes",
+    "txCount": "{{count}} movimientos",
+    "txCountOne": "1 movimiento",
+    "noTxThisMonth": "Sin movimientos este mes",
+    "viewTx": "Ver movimientos de este mes"
   },
   "rec": {
     "title": "Gastos frecuentes",
@@ -363,7 +369,8 @@
     "deleteChargeMessage": "El saldo de la deuda baja en ese valor.",
     "chargeDeleted": "Gasto eliminado",
     "pay": "Pagar",
-    "viewDetail": "Ver detalle"
+    "viewDetail": "Ver detalle",
+    "chooseSource": "Elige una cuenta, o \"No descontar de ninguna cuenta\" si la pagaste por fuera"
   },
   "debtType": {
     "credit_card": "Tarjeta de crédito",
@@ -594,7 +601,8 @@
       "pending": "Pendiente",
       "partial": "Parcial",
       "done": "Cumplido",
-      "untracked": "Sin seguimiento"
+      "untracked": "Sin seguimiento",
+      "unplanned": "No planeado"
     },
     "source": {
       "recurring": "Gasto frecuente",
@@ -628,6 +636,9 @@
       "done": "Pagado",
       "partial": "Parcial",
       "pending": "Pendiente"
-    }
+    },
+    "includesUnplanned": "Incluye {{value}} no planeado",
+    "unplannedHint": "Gasto de este mes sin concepto en el pronóstico",
+    "addToForecast": "Agregar al pronóstico"
   }
 }

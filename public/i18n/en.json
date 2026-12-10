@@ -231,7 +231,13 @@
     "name": "Name",
     "icon": "Icon (emoji)",
     "monthlyBudget": "Monthly budget",
-    "budgetHint": "Optional · we'll warn you when you exceed it"
+    "budgetHint": "Optional · we'll warn you when you exceed it",
+    "spentThisMonth": "spent this month",
+    "receivedThisMonth": "received this month",
+    "txCount": "{{count}} transactions",
+    "txCountOne": "1 transaction",
+    "noTxThisMonth": "No transactions this month",
+    "viewTx": "View this month's transactions"
   },
   "rec": {
     "title": "Recurring expenses",
@@ -363,7 +369,8 @@
     "deleteChargeMessage": "The debt balance goes down by that amount.",
     "chargeDeleted": "Charge deleted",
     "pay": "Pay",
-    "viewDetail": "View details"
+    "viewDetail": "View details",
+    "chooseSource": "Choose an account, or \"Don't deduct from any account\" if you paid it elsewhere"
   },
   "debtType": {
     "credit_card": "Credit card",
@@ -594,7 +601,8 @@
       "pending": "Pending",
       "partial": "Partial",
       "done": "Done",
-      "untracked": "Not tracked"
+      "untracked": "Not tracked",
+      "unplanned": "Unplanned"
     },
     "source": {
       "recurring": "Recurring expense",
@@ -628,6 +636,9 @@
       "done": "Paid",
       "partial": "Partial",
       "pending": "Pending"
-    }
+    },
+    "includesUnplanned": "Includes {{value}} unplanned",
+    "unplannedHint": "Spent this month without a forecast item",
+    "addToForecast": "Add to forecast"
   }
 }

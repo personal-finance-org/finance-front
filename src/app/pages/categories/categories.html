@@ -39,12 +39,33 @@
                     {{ 'cat.remaining' | translate }} {{ b.remaining | money }}
                   }
                 </small>
-              } @else if (c.monthlyBudget) {
+              } @else if (total(c); as t) {
                 <small class="muted num"
-                  >{{ 'cat.budget' | translate }} {{ c.monthlyBudget | money }}</small
-                >
+                  >{{ t.total | money }}
+                  {{ (c.type === 'expense' ? 'cat.spentThisMonth' : 'cat.receivedThisMonth') | translate }} ·
+                  {{ (t.count === 1 ? 'cat.txCountOne' : 'cat.txCount') | translate: { count: t.count } }}
+                  @if (c.monthlyBudget) {
+                    · {{ 'cat.budget' | translate }} {{ c.monthlyBudget | money }}
+                  }
+                </small>
+              } @else {
+                <small class="muted"
+                  >{{ 'cat.noTxThisMonth' | translate }}
+                  @if (c.monthlyBudget) {
+                    · {{ 'cat.budget' | translate }} {{ c.monthlyBudget | money }}
+                  }
+                </small>
               }
             </div>
+            <a
+              matIconButton
+              routerLink="/movimientos"
+              [queryParams]="txParams(c)"
+              [attr.aria-label]="('cat.viewTx' | translate) + ': ' + c.name"
+              [title]="'cat.viewTx' | translate"
+            >
+              <mat-icon>visibility</mat-icon>
+            </a>
             <button
               matIconButton
               [matMenuTriggerFor]="m"

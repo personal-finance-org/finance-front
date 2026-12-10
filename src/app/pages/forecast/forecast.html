@@ -34,6 +34,9 @@
       <div class="card k">
         <span class="muted">{{ 'fc.spentSoFar' | translate }}</span>
         <b class="num">{{ r.summary.actualExpense | money }}</b>
+        @if (r.summary.unplannedExpense) {
+          <small class="warn-text">{{ 'fc.includesUnplanned' | translate: { value: (r.summary.unplannedExpense | money) } }}</small>
+        }
         @if (r.summary.expectedExpense) {
           <div class="progress-track">
             <span
@@ -71,7 +74,7 @@
         {{ 'fc.expenseItems' | translate }}
         <span class="count muted">{{ expenses().length }}</span>
       </h2>
-      @if (expenses().length) {
+      @if (expenses().length || unplanned().length) {
         <ng-container *ngTemplateOutlet="table; context: { $implicit: expenses(), type: 'expense' }" />
       } @else {
         <p class="muted hint">{{ 'fc.emptyExpenses' | translate }}</p>
@@ -289,12 +292,70 @@
             </tr>
           }
         }
+        @if (type === 'expense') {
+          @for (u of unplanned(); track unplannedKey(u)) {
+            @let uopen = expanded().has(unplannedKey(u));
+            <tr class="unplanned" [class.open]="uopen">
+              <td class="exp">
+                <button
+                  matIconButton
+                  (click)="toggle(unplannedKey(u))"
+                  [attr.aria-expanded]="uopen"
+                  [attr.aria-label]="(uopen ? 'fc.hidePayments' : 'fc.showPayments') | translate"
+                >
+                  <mat-icon class="chevron" [class.open]="uopen">chevron_right</mat-icon>
+                </button>
+              </td>
+              <td class="concept">
+                <span class="name">{{ u.icon }} {{ u.name ?? ('fc.noCategory' | translate) }}</span>
+                <span class="note muted">{{ 'fc.unplannedHint' | translate }}</span>
+              </td>
+              <td class="muted">—</td>
+              <td class="muted">{{ u.name ?? '—' }}</td>
+              <td class="muted">—</td>
+              <td class="n num muted">—</td>
+              <td class="n num">{{ u.actual | money }}</td>
+              <td class="n num muted">—</td>
+              <td><span class="status unplanned">{{ 'fc.status.unplanned' | translate }}</span></td>
+              <td class="act">
+                @if (u.categoryId) {
+                  <button
+                    matIconButton
+                    (click)="addUnplanned(u)"
+                    [attr.aria-label]="'fc.addToForecast' | translate"
+                    [title]="'fc.addToForecast' | translate"
+                  >
+                    <mat-icon>add_circle</mat-icon>
+                  </button>
+                }
+              </td>
+            </tr>
+            @if (uopen) {
+              <tr class="detail">
+                <td></td>
+                <td colspan="9">
+                  <div class="detail-body sub">
+                    <span class="sub-title muted">{{ 'fc.paymentsMade' | translate }}</span>
+                    @for (p of u.payments; track p._id) {
+                      <div class="pay">
+                        <mat-icon class="ic partial">error_outline</mat-icon>
+                        <span class="desc">{{ p.description || ('fc.noDescription' | translate) }}</span>
+                        <span class="date muted">{{ p.date | date: 'd MMM' : undefined : locale() }}</span>
+                        <span class="num amt">{{ p.amount | money }}</span>
+                      </div>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          }
+        }
       </tbody>
       <tfoot>
         <tr>
           <td colspan="5">{{ 'fc.col.total' | translate }}</td>
           <td class="n num">{{ sumOf(rows, 'amount') | money }}</td>
-          <td class="n num">{{ sumOf(rows, 'actual') | money }}</td>
+          <td class="n num">{{ sumOf(rows, 'actual') + (type === 'expense' ? (f()?.summary?.unplannedExpense ?? 0) : 0) | money }}</td>
           <td class="n num">{{ sumPending(rows) | money }}</td>
           <td colspan="2"></td>
         </tr>
