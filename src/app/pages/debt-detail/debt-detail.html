@@ -41,11 +41,9 @@
 
     @if (d.status === 'active') {
       <div class="actions">
-        @if (d.minimumPayment) {
-          <button matButton="filled" (click)="payMin(d)">
-            <mat-icon>bolt</mat-icon> {{ 'debt.payMin' | translate }}
-          </button>
-        }
+        <button matButton="filled" (click)="payMin(d)">
+          <mat-icon>payments</mat-icon> {{ 'debt.pay' | translate }}
+        </button>
         <button matButton="tonal" (click)="pay(d)">
           <mat-icon>add_card</mat-icon> {{ 'debt.addPayments' | translate }}
         </button>

@@ -308,7 +308,6 @@
     "updated": "Dívida atualizada",
     "currentBalance": "Saldo atual",
     "originalLabel": "Original",
-    "payMin": "Pagar mínimo",
     "addPayments": "Registrar pagamento(s)",
     "fullyPaid": "Dívida totalmente quitada!",
     "paidThisMonth": "Pago neste mês",
@@ -357,7 +356,9 @@
     "deleteCharge": "Excluir gasto",
     "deleteChargeTitle": "Excluir gasto",
     "deleteChargeMessage": "O saldo da dívida diminui nesse valor.",
-    "chargeDeleted": "Gasto excluído"
+    "chargeDeleted": "Gasto excluído",
+    "pay": "Pagar",
+    "viewDetail": "Ver detalhes"
   },
   "debtType": {
     "credit_card": "Cartão de crédito",

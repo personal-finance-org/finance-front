@@ -13,6 +13,7 @@ import { Debt, DebtsResponse } from '../../core/models/models';
 import { Refresh } from '../../core/services/refresh';
 import { ChargeDialog } from '../charge-dialog/charge-dialog';
 import { DebtDialog } from '../debt-dialog/debt-dialog';
+import { openPay } from '../payment-dialog/payment-dialog';
 
 @Component({
   selector: 'app-debts',
@@ -36,6 +37,12 @@ export class DebtsPage {
     e.preventDefault();
     e.stopPropagation();
     this.dialog.open(ChargeDialog, { data: d }).afterClosed().subscribe((ok) => ok && this.refresh.bump());
+  }
+  /** Pagar desde la lista: mismo diálogo que en el detalle, con el mínimo ya cargado. */
+  protected pay(e: Event, d: Debt) {
+    e.preventDefault();
+    e.stopPropagation();
+    openPay(this.dialog, d).subscribe((ok) => ok && this.refresh.bump());
   }
   protected open() { this.dialog.open(DebtDialog).afterClosed().subscribe((ok) => ok && this.refresh.bump()); }
 }

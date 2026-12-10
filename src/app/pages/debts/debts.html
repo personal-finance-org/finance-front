@@ -54,7 +54,7 @@
 
   <div class="grid cols-3">
     @for (x of data()?.items ?? []; track x._id) {
-      <a class="card debt" [routerLink]="['/deudas', x._id]">
+      <a class="card debt" [routerLink]="['/deudas', x._id]" [attr.aria-label]="('debt.viewDetail' | translate) + ': ' + x.name">
         <header>
           <span class="ico"
             ><mat-icon>{{ icons[x.type] }}</mat-icon></span
@@ -70,6 +70,7 @@
           @if (x.status === 'paid') {
             <span class="chip ok">{{ 'debt.paidChip' | translate }}</span>
           }
+          <mat-icon class="eye" [title]="'debt.viewDetail' | translate" aria-hidden="true">visibility</mat-icon>
         </header>
         <div class="bal">
           <strong class="num">{{ x.currentBalance | money }}</strong><span class="muted"
@@ -99,9 +100,16 @@
             {{ x.nextDueDate | ldate: 'd MMM' }}</small
           >
         }
-        <button matButton="tonal" class="add-charge" (click)="charge($event, x)">
-          <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
-        </button>
+        <div class="card-actions">
+          @if (x.status === 'active') {
+            <button matButton="filled" (click)="pay($event, x)">
+              <mat-icon>payments</mat-icon> {{ 'debt.pay' | translate }}
+            </button>
+          }
+          <button matButton="tonal" (click)="charge($event, x)">
+            <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
+          </button>
+        </div>
       </a>
     } @empty {
       <div class="card empty">

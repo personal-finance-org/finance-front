@@ -68,7 +68,18 @@ header {
   vertical-align: -3px;
 }
 
-.add-charge {
-  align-self: flex-start;
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: auto;
+}
+.eye {
+  align-self: flex-start;
+  flex: none;
+  color: var(--mat-sys-on-surface-variant);
+  transition: color 0.15s;
+}
+.debt:hover .eye {
+  color: var(--mat-sys-primary);
 }

@@ -14,7 +14,7 @@ import { Refresh } from '../../core/services/refresh';
 import { confirm } from '../../shared/confirm-dialog/confirm-dialog';
 import { ChargeDialog } from '../charge-dialog/charge-dialog';
 import { DebtDialog } from '../debt-dialog/debt-dialog';
-import { PaymentDialog } from '../payment-dialog/payment-dialog';
+import { openPay, PaymentDialog } from '../payment-dialog/payment-dialog';
 
 @Component({
   selector: 'app-debt-detail',
@@ -44,12 +44,8 @@ export class DebtDetailPage {
   protected charge(d: Debt) { this.dialog.open(ChargeDialog, { data: d }).afterClosed().subscribe((ok) => ok && this.refresh.bump()); }
   protected edit(d: Debt) { this.dialog.open(DebtDialog, { data: d }).afterClosed().subscribe((ok) => ok && this.refresh.bump()); }
 
-  protected payMin(d: Debt) {
-    // Abre el diálogo con el mínimo ya cargado para elegir el bolsillo.
-    const ref = this.dialog.open(PaymentDialog, { data: d });
-    ref.componentInstance['fill'](Math.min(d.minimumPayment, d.currentBalance));
-    ref.afterClosed().subscribe((ok) => ok && this.refresh.bump());
-  }
+  /** "Pagar": abre el diálogo con el mínimo ya cargado (si tiene); el valor se puede cambiar. */
+  protected payMin(d: Debt) { openPay(this.dialog, d).subscribe((ok) => ok && this.refresh.bump()); }
 
   protected async removePayment(p: DebtPayment) {
     const isCharge = p.kind === 'charge';
