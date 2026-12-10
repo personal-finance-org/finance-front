@@ -601,7 +601,8 @@
       "pending": "Pendente",
       "partial": "Parcial",
       "done": "Cumprido",
-      "untracked": "Sem acompanhamento"
+      "untracked": "Sem acompanhamento",
+      "unplanned": "Não planejado"
     },
     "source": {
       "recurring": "Despesa recorrente",
@@ -635,6 +636,9 @@
       "done": "Pago",
       "partial": "Parcial",
       "pending": "Pendente"
-    }
+    },
+    "includesUnplanned": "Inclui {{value}} não planejado",
+    "unplannedHint": "Gasto deste mês sem item na previsão",
+    "addToForecast": "Adicionar à previsão"
   }
 }

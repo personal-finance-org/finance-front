@@ -601,7 +601,8 @@
       "pending": "Pending",
       "partial": "Partial",
       "done": "Done",
-      "untracked": "Not tracked"
+      "untracked": "Not tracked",
+      "unplanned": "Unplanned"
     },
     "source": {
       "recurring": "Recurring expense",
@@ -635,6 +636,9 @@
       "done": "Paid",
       "partial": "Partial",
       "pending": "Pending"
-    }
+    },
+    "includesUnplanned": "Includes {{value}} unplanned",
+    "unplannedHint": "Spent this month without a forecast item",
+    "addToForecast": "Add to forecast"
   }
 }

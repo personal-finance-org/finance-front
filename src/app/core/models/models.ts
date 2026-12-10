@@ -117,6 +117,7 @@ export interface ForecastSuggestion {
   /** Solo sugerencias de categoría: los gastos frecuentes que suma. */
   recurring?: { name: string; amount: number; frequency: string }[];
 }
+export interface ForecastUnplanned { categoryId: string | null; name: string | null; icon?: string; actual: number; payments: ForecastPayment[]; }
 export interface ForecastCategoryRow {
   categoryId: string | null; name: string | null; icon?: string;
   forecast: number; actual: number; difference: number; unplanned: boolean;
@@ -125,10 +126,12 @@ export interface Forecast {
   month: string;
   summary: {
     expectedExpense: number; expectedIncome: number; expectedNet: number;
-    actualExpense: number; actualIncome: number; pendingExpense: number; leftToSpend: number;
+    actualExpense: number; actualIncome: number; pendingExpense: number; leftToSpend: number; unplannedExpense: number;
     averageExpense: number; averageIncome: number; averageMonths: number;
   };
   items: ForecastItem[];
+  /** Categorías con gasto este mes que no están en el pronóstico (categoryId null = sin categoría). */
+  unplanned: ForecastUnplanned[];
   suggestions: ForecastSuggestion[];
   byCategory: ForecastCategoryRow[];
 }

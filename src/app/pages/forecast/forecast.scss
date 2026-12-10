@@ -34,9 +34,6 @@
 h2 .spacer {
   flex: 1;
 }
-h2 .total {
-  font: var(--mat-sys-title-medium);
-}
 .hint {
   font-size: 13px;
   margin: 0 0 8px;
@@ -182,7 +179,8 @@ h2 .total {
     color: var(--income);
     border-color: currentColor;
   }
-  &.partial {
+  &.partial,
+  &.unplanned {
     color: var(--warn);
     border-color: currentColor;
   }

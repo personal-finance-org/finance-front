@@ -1,7 +1,7 @@
 <h2 mat-dialog-title>{{ (data.item ? 'fc.editTitle' : 'fc.newTitle') | translate }}</h2>
 <mat-dialog-content>
   <form [formGroup]="form" class="form-grid" id="fcform" (ngSubmit)="save()">
-    @if (!data.item && !data.suggestion) {
+    @if (!data.item && !data.suggestion && !data.prefill) {
       <mat-button-toggle-group class="full" formControlName="type" [hideSingleSelectionIndicator]="true">
         <mat-button-toggle value="expense">{{ 'fc.typeExpense' | translate }}</mat-button-toggle>
         <mat-button-toggle value="income">{{ 'fc.typeIncome' | translate }}</mat-button-toggle>

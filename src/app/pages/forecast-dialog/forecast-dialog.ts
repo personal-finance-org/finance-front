@@ -20,6 +20,8 @@ export interface ForecastDialogData {
   item?: ForecastItem;
   /** Sugerencia que se va a agregar (se puede ajustar el valor antes de guardar). */
   suggestion?: ForecastSuggestion;
+  /** Valores iniciales para un concepto nuevo (p. ej. desde un gasto no planeado). */
+  prefill?: { name: string; amount: number; categoryId: string };
 }
 
 @Component({
@@ -35,13 +37,14 @@ export class ForecastDialog {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly item = this.data.item;
   private readonly sug = this.data.suggestion;
+  private readonly pre = this.data.prefill;
 
   protected readonly categories = signal<Category[]>([]);
   protected readonly form = this.fb.group({
     type: [(this.item?.type ?? this.sug?.type ?? 'expense') as 'income' | 'expense'],
-    name: [this.item?.name ?? this.sug?.name ?? '', [Validators.required, Validators.maxLength(80)]],
-    amount: [this.item?.amount ?? this.sug?.amount ?? (null as number | null), [Validators.required, Validators.min(0.01)]],
-    categoryId: [this.item?.category?._id ?? this.sug?.categoryId ?? ''],
+    name: [this.item?.name ?? this.sug?.name ?? this.pre?.name ?? '', [Validators.required, Validators.maxLength(80)]],
+    amount: [this.item?.amount ?? this.sug?.amount ?? this.pre?.amount ?? (null as number | null), [Validators.required, Validators.min(0.01)]],
+    categoryId: [this.item?.category?._id ?? this.sug?.categoryId ?? this.pre?.categoryId ?? ''],
     repeat: [(this.item ? (this.item.fixed ? 'fixed' : 'once') : 'fixed') as 'fixed' | 'once'],
     notes: [this.item?.notes ?? ''],
   });

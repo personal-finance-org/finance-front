@@ -6,7 +6,7 @@ import { MatIcon } from '@angular/material/icon';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { TranslatePipe } from '@ngx-translate/core';
 import { I18n } from '../../core/i18n/i18n';
-import { Forecast, ForecastItem, ForecastSuggestion } from '../../core/models/models';
+import { Forecast, ForecastItem, ForecastSuggestion, ForecastUnplanned } from '../../core/models/models';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
 import { Api } from '../../core/services/api';
 import { Notify } from '../../core/services/notify';
@@ -35,6 +35,8 @@ export class ForecastPage {
   protected readonly f = signal<Forecast | null>(null);
   protected readonly label = computed(() => monthName(this.month(), this.i18n.locale()));
   protected readonly expenses = computed(() => (this.f()?.items ?? []).filter((i) => i.type === 'expense'));
+  protected readonly unplanned = computed(() => this.f()?.unplanned ?? []);
+  protected readonly unplannedKey = (u: ForecastUnplanned) => `u:${u.categoryId ?? 'none'}`;
   protected readonly incomes = computed(() => (this.f()?.items ?? []).filter((i) => i.type === 'income'));
   /** % gastado frente al pronóstico (para la barra). */
   protected readonly usedPercent = computed(() => {
@@ -81,6 +83,12 @@ export class ForecastPage {
   protected edit(item: ForecastItem) { this.openDialog({ item }); }
   /** Agregar con ajustes (valor, fija o solo este mes). */
   protected customize(suggestion: ForecastSuggestion) { this.openDialog({ suggestion }); }
+
+  /** Gasto no planeado → concepto del pronóstico (se ajusta valor y periodicidad en el diálogo). */
+  protected addUnplanned(u: ForecastUnplanned) {
+    if (!u.categoryId) return;
+    this.openDialog({ prefill: { name: u.name ?? '', amount: u.actual, categoryId: u.categoryId } });
+  }
 
   /** Agrega la sugerencia tal cual como concepto fijo. */
   protected async accept(s: ForecastSuggestion) {

@@ -601,7 +601,8 @@
       "pending": "Pendiente",
       "partial": "Parcial",
       "done": "Cumplido",
-      "untracked": "Sin seguimiento"
+      "untracked": "Sin seguimiento",
+      "unplanned": "No planeado"
     },
     "source": {
       "recurring": "Gasto frecuente",
@@ -635,6 +636,9 @@
       "done": "Pagado",
       "partial": "Parcial",
       "pending": "Pendiente"
-    }
+    },
+    "includesUnplanned": "Incluye {{value}} no planeado",
+    "unplannedHint": "Gasto de este mes sin concepto en el pronóstico",
+    "addToForecast": "Agregar al pronóstico"
   }
 }
