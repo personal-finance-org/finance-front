@@ -1,4 +1,6 @@
 @use '@angular/material' as mat;
+// Paleta verde propia (opción C, base #3b674d), generada con `ng generate @angular/material:theme-color`.
+@use './theme-colors' as theme;
 
 html {
   height: 100%;
@@ -6,7 +8,7 @@ html {
   @include mat.theme(
     (
       color: (
-        primary: mat.$green-palette,
+        primary: theme.$primary-palette,
         tertiary: mat.$orange-palette,
       ),
       typography: Inter,

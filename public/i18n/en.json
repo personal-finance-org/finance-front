@@ -90,7 +90,12 @@
     "confirmPassword": "Confirm new password",
     "mismatch": "Passwords don't match",
     "updatePassword": "Update password",
-    "passwordChanged": "Password updated"
+    "passwordChanged": "Password updated",
+    "theme": "Theme",
+    "theme_light": "Light",
+    "theme_dark": "Dark",
+    "theme_system": "System",
+    "themeHint": "\"System\" follows your device's light or dark mode"
   },
   "dash": {
     "hello": "Hi, {{name}}",
@@ -308,7 +313,6 @@
     "updated": "Debt updated",
     "currentBalance": "Current balance",
     "originalLabel": "Original",
-    "payMin": "Pay minimum",
     "addPayments": "Record payment(s)",
     "fullyPaid": "Debt fully paid off!",
     "paidThisMonth": "Paid this month",
@@ -357,7 +361,9 @@
     "deleteCharge": "Delete charge",
     "deleteChargeTitle": "Delete charge",
     "deleteChargeMessage": "The debt balance goes down by that amount.",
-    "chargeDeleted": "Charge deleted"
+    "chargeDeleted": "Charge deleted",
+    "pay": "Pay",
+    "viewDetail": "View details"
   },
   "debtType": {
     "credit_card": "Credit card",

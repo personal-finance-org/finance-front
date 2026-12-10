@@ -1,7 +1,7 @@
 import { Component, inject, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton, MatIconButton } from '@angular/material/button';
-import { MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
+import { MAT_DIALOG_DATA, MatDialog, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
 import { MatIcon } from '@angular/material/icon';
 import { MatInput } from '@angular/material/input';
@@ -57,4 +57,11 @@ export class PaymentDialog {
     this.saving.set(false);
     if (ok) this.ref.close(true);
   }
+}
+
+/** Abre el diálogo de pago con el mínimo del mes ya cargado (si la deuda tiene); el usuario puede cambiar el valor. */
+export function openPay(dialog: MatDialog, d: Debt) {
+  const ref = dialog.open(PaymentDialog, { data: d });
+  if (d.minimumPayment > 0) ref.componentInstance['fill'](Math.min(d.minimumPayment, d.currentBalance));
+  return ref.afterClosed();
 }

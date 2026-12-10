@@ -51,6 +51,22 @@
           </mat-select>
           <mat-hint>{{ 'profile.currencyHint' | translate }}</mat-hint>
         </mat-form-field>
+        <div class="theme">
+          <span id="theme-label" class="theme-label">{{ 'profile.theme' | translate }}</span>
+          <mat-button-toggle-group
+            [value]="theme.pref()"
+            (change)="changeTheme($event.value)"
+            hideSingleSelectionIndicator
+            aria-labelledby="theme-label"
+          >
+            @for (t of themes; track t.value) {
+              <mat-button-toggle [value]="t.value">
+                <mat-icon>{{ t.icon }}</mat-icon> {{ 'profile.theme_' + t.value | translate }}
+              </mat-button-toggle>
+            }
+          </mat-button-toggle-group>
+          <small class="muted">{{ 'profile.themeHint' | translate }}</small>
+        </div>
       </div>
     </section>
   </div>

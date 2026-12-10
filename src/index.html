@@ -17,6 +17,10 @@
     <meta name="apple-mobile-web-app-title" content="Mis Finanzas" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <!-- Chrome/Edge disparan "beforeinstallprompt" muy temprano: se guarda aquí para que Angular lo use al arrancar -->
+    <!-- Tema guardado (claro/oscuro) antes de pintar, para no ver un destello del otro tema. Ver core/services/theme.ts -->
+    <script>
+      try { var t = localStorage.getItem('finanzas.theme'); if (t === 'light' || t === 'dark') document.documentElement.style.colorScheme = t; } catch (e) {}
+    </script>
     <script>
       window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); window.__installPrompt = e; });
     </script>
