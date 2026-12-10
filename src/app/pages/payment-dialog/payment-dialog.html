@@ -12,7 +12,13 @@
       [accounts]="accounts()"
       [label]="'debt.fromWhere' | translate"
       [noneLabel]="'debt.noAccountOption' | translate"
-      [hint]="'debt.accountHint' | translate"
+      [hint]="
+        (form.controls.source.invalid && form.controls.source.touched ? 'debt.chooseSource' : 'debt.accountHint')
+          | translate
+      "
+      [hintBad]="form.controls.source.invalid && form.controls.source.touched"
+      [invalid]="form.controls.source.invalid && form.controls.source.touched"
+      required
       disableEmpty
     />
 

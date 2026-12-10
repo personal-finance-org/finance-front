@@ -369,7 +369,8 @@
     "deleteChargeMessage": "The debt balance goes down by that amount.",
     "chargeDeleted": "Charge deleted",
     "pay": "Pay",
-    "viewDetail": "View details"
+    "viewDetail": "View details",
+    "chooseSource": "Choose an account, or \"Don't deduct from any account\" if you paid it elsewhere"
   },
   "debtType": {
     "credit_card": "Credit card",

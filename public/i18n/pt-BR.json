@@ -369,7 +369,8 @@
     "deleteChargeMessage": "O saldo da dívida diminui nesse valor.",
     "chargeDeleted": "Gasto excluído",
     "pay": "Pagar",
-    "viewDetail": "Ver detalhes"
+    "viewDetail": "Ver detalhes",
+    "chooseSource": "Escolha uma conta, ou \"Não descontar de nenhuma conta\" se pagou por fora"
   },
   "debtType": {
     "credit_card": "Cartão de crédito",

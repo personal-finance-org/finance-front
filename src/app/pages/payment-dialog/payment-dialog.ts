@@ -33,7 +33,8 @@ export class PaymentDialog {
   protected readonly saving = signal(false);
 
   protected readonly rows = this.fb.array([this.row()]);
-  protected readonly form = this.fb.group({ source: [''], rows: this.rows });
+  /** Obligatorio: una cuenta, un bolsillo o, a propósito, "ninguna cuenta" (así no se registra sin movimiento por descuido). */
+  protected readonly form = this.fb.group({ source: ['', Validators.required], rows: this.rows });
   protected readonly total = signal(0);
 
   constructor() {
