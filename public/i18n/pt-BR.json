@@ -231,7 +231,13 @@
     "name": "Nome",
     "icon": "Ícone (emoji)",
     "monthlyBudget": "Orçamento mensal",
-    "budgetHint": "Opcional · avisamos quando você ultrapassar"
+    "budgetHint": "Opcional · avisamos quando você ultrapassar",
+    "spentThisMonth": "gasto este mês",
+    "receivedThisMonth": "recebido este mês",
+    "txCount": "{{count}} movimentações",
+    "txCountOne": "1 movimentação",
+    "noTxThisMonth": "Sem movimentações este mês",
+    "viewTx": "Ver movimentações deste mês"
   },
   "rec": {
     "title": "Despesas recorrentes",

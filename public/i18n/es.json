@@ -231,7 +231,13 @@
     "name": "Nombre",
     "icon": "Ícono (emoji)",
     "monthlyBudget": "Presupuesto mensual",
-    "budgetHint": "Opcional · te avisamos cuando lo excedas"
+    "budgetHint": "Opcional · te avisamos cuando lo excedas",
+    "spentThisMonth": "gastado este mes",
+    "receivedThisMonth": "recibido este mes",
+    "txCount": "{{count}} movimientos",
+    "txCountOne": "1 movimiento",
+    "noTxThisMonth": "Sin movimientos este mes",
+    "viewTx": "Ver movimientos de este mes"
   },
   "rec": {
     "title": "Gastos frecuentes",

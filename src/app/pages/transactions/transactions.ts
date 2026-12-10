@@ -8,6 +8,7 @@ import { MatInput } from '@angular/material/input';
 import { MatMenu, MatMenuItem, MatMenuTrigger } from '@angular/material/menu';
 import { MatPaginator, PageEvent } from '@angular/material/paginator';
 import { MatOption, MatSelect } from '@angular/material/select';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Api } from '../../core/services/api';
 import { LocalDatePipe } from '../../core/pipes/local-date.pipe';
@@ -31,6 +32,8 @@ export class TransactionsPage {
   private readonly notify = inject(Notify);
   private readonly refresh = inject(Refresh);
   private readonly fb = inject(FormBuilder).nonNullable;
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
 
   protected readonly accounts = signal<Account[]>([]);
   protected readonly categories = signal<Category[]>([]);
@@ -56,11 +59,15 @@ export class TransactionsPage {
   private timer?: ReturnType<typeof setTimeout>;
 
   constructor() {
+    // Filtros que llegan en la URL (p. ej. desde Categorías: ?categoryId=…&from=…&to=…).
+    const q = this.route.snapshot.queryParamMap;
+    const keys = Object.keys(this.filters.controls) as (keyof typeof this.filters.controls)[];
+    this.filters.patchValue(Object.fromEntries(keys.filter((k) => q.has(k)).map((k) => [k, q.get(k)!])), { emitEvent: false });
     Promise.all([this.api.accounts(true), this.api.categories()]).then(([a, c]) => { this.accounts.set(a.accounts); this.categories.set(c); });
     effect(() => { this.refresh.version(); untracked(() => this.load()); });
     this.filters.valueChanges.subscribe(() => {
       clearTimeout(this.timer);
-      this.timer = setTimeout(() => { this.pageIndex.set(0); this.load(); }, 300);
+      this.timer = setTimeout(() => { this.pageIndex.set(0); this.syncUrl(); this.load(); }, 300);
     });
   }
 
@@ -79,6 +86,13 @@ export class TransactionsPage {
         page: this.pageIndex() + 1, limit: this.pageSize(),
       }));
     } finally { this.loading.set(false); }
+  }
+
+  /** La URL refleja los filtros: se puede recargar, volver atrás o compartir el enlace. */
+  private syncUrl() {
+    const f = this.filters.getRawValue();
+    const queryParams = Object.fromEntries(Object.entries(f).map(([k, v]) => [k, v || null]));
+    this.router.navigate([], { relativeTo: this.route, queryParams, replaceUrl: true });
   }
 
   protected onPage(e: PageEvent) { this.pageIndex.set(e.pageIndex); this.pageSize.set(e.pageSize); this.load(); }

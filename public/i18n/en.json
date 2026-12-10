@@ -231,7 +231,13 @@
     "name": "Name",
     "icon": "Icon (emoji)",
     "monthlyBudget": "Monthly budget",
-    "budgetHint": "Optional · we'll warn you when you exceed it"
+    "budgetHint": "Optional · we'll warn you when you exceed it",
+    "spentThisMonth": "spent this month",
+    "receivedThisMonth": "received this month",
+    "txCount": "{{count}} transactions",
+    "txCountOne": "1 transaction",
+    "noTxThisMonth": "No transactions this month",
+    "viewTx": "View this month's transactions"
   },
   "rec": {
     "title": "Recurring expenses",
