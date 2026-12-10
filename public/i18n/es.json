@@ -569,7 +569,7 @@
     "emptyIncome": "Agrega tu salario u otros ingresos para ver cuánto te quedaría.",
     "suggestions": "Sugerencias",
     "addAll": "Agregar todas",
-    "suggestionsHint": "Salen de tus presupuestos, mínimos de deudas y gastos frecuentes. Nada se agrega solo: tú decides.",
+    "suggestionsHint": "Salen de tus presupuestos, mínimos de deudas y gastos frecuentes (agrupados por categoría). Nada se agrega solo: tú decides.",
     "noSuggestions": "No hay más sugerencias: ya agregaste todo lo que encontramos.",
     "addThis": "Agregar",
     "addAdjust": "Agregar ajustando valor",
@@ -594,7 +594,8 @@
       "recurring": "Gasto frecuente",
       "debt": "Mínimo de deuda",
       "budget": "Presupuesto de categoría",
-      "manual": "Manual"
+      "manual": "Manual",
+      "category": "Pagos frecuentes de la categoría"
     },
     "col": {
       "concept": "Concepto",
@@ -607,6 +608,20 @@
       "toReceive": "Por recibir",
       "status": "Estado",
       "total": "Total"
+    },
+    "recurringCount": "{{count}} pagos frecuentes",
+    "showPayments": "Ver pagos",
+    "hidePayments": "Ocultar pagos",
+    "recurringInCategory": "Pagos frecuentes",
+    "paymentsMade": "Pagos del mes",
+    "paymentsReceived": "Recibido en el mes",
+    "noPayments": "Todavía no hay pagos este mes.",
+    "noDescription": "Sin descripción",
+    "otherPayments": "Otros pagos de la categoría",
+    "payStatus": {
+      "done": "Pagado",
+      "partial": "Parcial",
+      "pending": "Pendiente"
     }
   }
 }

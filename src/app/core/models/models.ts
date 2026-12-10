@@ -92,7 +92,9 @@ export interface Dashboard {
 }
 
 // pronóstico mensual
-export type ForecastSource = 'recurring' | 'debt' | 'budget';
+export type ForecastSource = 'recurring' | 'debt' | 'budget' | 'category';
+/** Un pago del mes que cuenta para un concepto (movimiento o abono a deuda). */
+export interface ForecastPayment { _id: string; date: string; amount: number; description?: string; recurringId?: string }
 export type ForecastStatus = 'pending' | 'partial' | 'done' | 'untracked';
 export interface ForecastItem {
   _id: string; type: 'income' | 'expense'; name: string; amount: number; notes?: string;
@@ -104,10 +106,16 @@ export interface ForecastItem {
   actual: number | null; remaining: number; status: ForecastStatus;
   /** Si el origen (mínimo, presupuesto, gasto frecuente) cambió de valor: el valor nuevo. */
   sourceAmount: number | null;
+  /** Pagos del mes que suman a `actual`. */
+  payments: ForecastPayment[];
+  /** Solo conceptos de categoría: los gastos frecuentes que lo componen y lo pagado de cada uno. */
+  recurring: { _id: string; name: string; frequency: string; amount: number; paid: number; status: ForecastStatus }[];
 }
 export interface ForecastSuggestion {
   source: ForecastSource; sourceId: string; name: string; amount: number; type: 'income' | 'expense';
   categoryId?: string; categoryName?: string; categoryIcon?: string; detail?: string;
+  /** Solo sugerencias de categoría: los gastos frecuentes que suma. */
+  recurring?: { name: string; amount: number; frequency: string }[];
 }
 export interface ForecastCategoryRow {
   categoryId: string | null; name: string | null; icon?: string;

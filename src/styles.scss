@@ -82,3 +82,13 @@ input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
 .dialog-actions { padding: 8px 24px 20px !important; }
 .progress-track { height: 8px; border-radius: 99px; background: var(--mat-sys-surface-container-highest); overflow: hidden;
   > span { display: block; height: 100%; border-radius: 99px; background: var(--mat-sys-primary); transition: width .4s; } }
+
+// Quien pidió reducir el movimiento en su sistema no ve animaciones ni transiciones.
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

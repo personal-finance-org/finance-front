@@ -104,18 +104,29 @@
             <div class="item">
               <mat-icon class="src">{{ sourceIcon[s.source] }}</mat-icon>
               <div class="main">
-                <b>{{ s.name }}</b>
+                <b>
+                  @if (s.source === 'category') {
+                    {{ s.categoryIcon }}
+                  }
+                  {{ s.name }}</b
+                >
                 <small class="muted">
                   {{ 'fc.source.' + s.source | translate }}
+                  @if (s.source === 'category' && s.recurring?.length) {
+                    · {{ 'fc.recurringCount' | translate: { count: s.recurring!.length } }}
+                  }
                   @if (s.source === 'recurring' && s.detail) {
                     · {{ 'frequency.' + s.detail | translate }}
                   } @else if (s.detail) {
                     · {{ s.detail }}
                   }
-                  @if (s.categoryName && s.source !== 'budget') {
+                  @if (s.categoryName && s.source !== 'budget' && s.source !== 'category') {
                     · {{ s.categoryIcon }} {{ s.categoryName }}
                   }
                 </small>
+                @if (s.source === 'category') {
+                  <small class="muted list">{{ recurringNames(s) }}</small>
+                }
               </div>
               <span class="num amt">{{ s.amount | money }}</span>
               <button matIconButton (click)="accept(s)" [attr.aria-label]="'fc.addThis' | translate">
@@ -165,6 +176,7 @@
     <table class="fc-table">
       <thead>
         <tr>
+          <th class="exp"></th>
           <th>{{ 'fc.col.concept' | translate }}</th>
           <th>{{ 'fc.col.origin' | translate }}</th>
           <th>{{ 'tx.category' | translate }}</th>
@@ -178,7 +190,20 @@
       </thead>
       <tbody>
         @for (i of rows; track i._id) {
-          <tr>
+          @let open = expanded().has(i._id);
+          <tr [class.open]="open">
+            <td class="exp">
+              @if (canExpand(i)) {
+                <button
+                  matIconButton
+                  (click)="toggle(i._id)"
+                  [attr.aria-expanded]="open"
+                  [attr.aria-label]="(open ? 'fc.hidePayments' : 'fc.showPayments') | translate"
+                >
+                  <mat-icon class="chevron" [class.open]="open">chevron_right</mat-icon>
+                </button>
+              }
+            </td>
             <td class="concept">
               <span class="name">{{ i.name }}</span>
               @if (i.notes) {
@@ -209,11 +234,65 @@
               </mat-menu>
             </td>
           </tr>
+          @if (open) {
+            <tr class="detail">
+              <td></td>
+              <td colspan="9">
+                <div class="detail-body">
+                  @if (i.recurring.length) {
+                    <div class="sub">
+                      <span class="sub-title muted">{{ 'fc.recurringInCategory' | translate }}</span>
+                      @for (r of i.recurring; track r._id) {
+                        <div class="pay">
+                          <mat-icon class="ic" [class]="r.status">{{
+                            r.status === 'done' ? 'check_circle' : r.status === 'partial' ? 'timelapse' : 'radio_button_unchecked'
+                          }}</mat-icon>
+                          <span class="desc">
+                            {{ r.name }} <span class="muted">· {{ 'frequency.' + r.frequency | translate }}</span>
+                          </span>
+                          <span class="date muted">
+                            @for (p of paymentsOf(i, r._id); track p._id) {
+                              {{ p.date | date: 'd MMM' : undefined : locale() }}{{ $last ? '' : ', ' }}
+                            } @empty {
+                              —
+                            }
+                          </span>
+                          <span class="num amt">
+                            {{ r.paid | money }} <span class="muted">/ {{ r.amount | money }}</span>
+                          </span>
+                          <span class="status" [class]="r.status">{{ 'fc.payStatus.' + r.status | translate }}</span>
+                        </div>
+                      }
+                    </div>
+                  }
+                  @let others = otherPayments(i);
+                  @if (!i.recurring.length || others.length) {
+                    <div class="sub">
+                      <span class="sub-title muted">{{
+                        (i.recurring.length ? 'fc.otherPayments' : type === 'expense' ? 'fc.paymentsMade' : 'fc.paymentsReceived')
+                          | translate
+                      }}</span>
+                      @for (p of others; track p._id) {
+                        <div class="pay">
+                          <mat-icon class="ic done">{{ type === 'expense' ? 'check_circle' : 'savings' }}</mat-icon>
+                          <span class="desc">{{ p.description || ('fc.noDescription' | translate) }}</span>
+                          <span class="date muted">{{ p.date | date: 'd MMM' : undefined : locale() }}</span>
+                          <span class="num amt">{{ p.amount | money }}</span>
+                        </div>
+                      } @empty {
+                        <p class="muted empty">{{ 'fc.noPayments' | translate }}</p>
+                      }
+                    </div>
+                  }
+                </div>
+              </td>
+            </tr>
+          }
         }
       </tbody>
       <tfoot>
         <tr>
-          <td colspan="4">{{ 'fc.col.total' | translate }}</td>
+          <td colspan="5">{{ 'fc.col.total' | translate }}</td>
           <td class="n num">{{ sumOf(rows, 'amount') | money }}</td>
           <td class="n num">{{ sumOf(rows, 'actual') | money }}</td>
           <td class="n num">{{ sumPending(rows) | money }}</td>

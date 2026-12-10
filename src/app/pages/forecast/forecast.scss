@@ -190,3 +190,85 @@ h2 .total {
     color: var(--mat-sys-on-surface);
   }
 }
+
+// ---- fila expandible con los pagos del concepto
+.chevron {
+  transition: transform 200ms cubic-bezier(0.2, 0, 0, 1);
+  &.open {
+    transform: rotate(90deg);
+  }
+}
+@keyframes detail-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.fc-table {
+  th.exp,
+  td.exp {
+    width: 40px;
+    padding: 0 0 0 8px;
+  }
+  tr.open > td {
+    border-bottom: 0;
+  }
+  tbody tr.detail,
+  tbody tr.detail:hover {
+    background: var(--mat-sys-surface-container-low);
+    > td {
+      white-space: normal;
+      padding-top: 4px;
+      padding-bottom: 12px;
+    }
+  }
+  .detail-body {
+    animation: detail-in 200ms cubic-bezier(0.2, 0, 0, 1);
+  }
+  .sub + .sub {
+    margin-top: 12px;
+  }
+  .status {
+    justify-self: start;
+  }
+  .sub-title {
+    display: block;
+    font: var(--mat-sys-label-small);
+    margin-bottom: 4px;
+  }
+  .pay {
+    display: grid;
+    grid-template-columns: 20px minmax(160px, 1fr) 110px 200px 90px;
+    align-items: center;
+    gap: 12px;
+    max-width: 760px;
+    padding: 5px 0;
+    font-size: 13px;
+    .amt {
+      text-align: right;
+    }
+    .ic {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      &.done {
+        color: var(--income);
+      }
+      &.partial {
+        color: var(--warn);
+      }
+    }
+  }
+  .empty {
+    margin: 0;
+  }
+}
+.item .list {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

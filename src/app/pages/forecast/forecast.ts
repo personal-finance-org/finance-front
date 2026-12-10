@@ -1,4 +1,4 @@
-import { NgTemplateOutlet } from '@angular/common';
+import { DatePipe, NgTemplateOutlet } from '@angular/common';
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
 import { MatButton, MatIconButton } from '@angular/material/button';
 import { MatDialog } from '@angular/material/dialog';
@@ -15,11 +15,11 @@ import { currentMonth, monthName, shiftMonth } from '../../core/utils/date';
 import { confirm } from '../../shared/confirm-dialog/confirm-dialog';
 import { ForecastDialog, ForecastDialogData } from '../forecast-dialog/forecast-dialog';
 
-const SOURCE_ICON: Record<string, string> = { recurring: 'event_repeat', debt: 'credit_score', budget: 'category' };
+const SOURCE_ICON: Record<string, string> = { recurring: 'event_repeat', debt: 'credit_score', budget: 'category', category: 'event_repeat' };
 
 @Component({
   selector: 'app-forecast',
-  imports: [NgTemplateOutlet, MoneyPipe, MatIcon, MatButton, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, TranslatePipe],
+  imports: [NgTemplateOutlet, DatePipe, MoneyPipe, MatIcon, MatButton, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, TranslatePipe],
   templateUrl: './forecast.html',
   styleUrl: './forecast.scss',
 })
@@ -42,6 +42,18 @@ export class ForecastPage {
     return s?.expectedExpense ? Math.round((s.actualExpense / s.expectedExpense) * 100) : 0;
   });
   protected readonly sourceIcon = SOURCE_ICON;
+  protected readonly locale = this.i18n.locale;
+  /** Conceptos con el detalle de pagos abierto. */
+  protected readonly expanded = signal(new Set<string>());
+  protected readonly canExpand = (i: ForecastItem) => i.actual !== null || i.recurring.length > 0;
+  /** Pagos de un gasto frecuente dentro del concepto. */
+  protected readonly paymentsOf = (i: ForecastItem, recurringId: string) => i.payments.filter((p) => p.recurringId === recurringId);
+  /** Pagos del concepto que no son de ninguno de sus gastos frecuentes. */
+  protected readonly otherPayments = (i: ForecastItem) => {
+    const ids = new Set(i.recurring.map((r) => r._id));
+    return i.payments.filter((p) => !p.recurringId || !ids.has(p.recurringId));
+  };
+  protected readonly recurringNames = (s: ForecastSuggestion) => (s.recurring ?? []).map((r) => r.name).join(', ');
   protected readonly min100 = (n: number) => Math.min(Math.max(n, 0), 100);
   protected readonly abs = Math.abs;
   protected readonly sumOf = (rows: ForecastItem[], key: 'amount' | 'actual') => rows.reduce((s, r) => s + (r[key] ?? 0), 0);
@@ -51,6 +63,14 @@ export class ForecastPage {
   constructor() { effect(() => { this.refresh.version(); this.month(); untracked(() => this.load()); }); }
 
   private async load() { this.f.set(await this.api.forecast(this.month())); }
+
+  protected toggle(id: string) {
+    this.expanded.update((s) => {
+      const n = new Set(s);
+      if (!n.delete(id)) n.add(id);
+      return n;
+    });
+  }
 
   protected move(delta: number) { this.month.set(shiftMonth(this.month(), delta)); }
 
