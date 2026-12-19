@@ -8,7 +8,7 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Api } from '../../core/services/api';
 import { ACCOUNT_ICONS } from '../../core/utils/constants';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
-import { Account, Pocket } from '../../core/models/models';
+import { Account, AccountGmf, Pocket } from '../../core/models/models';
 import { Notify } from '../../core/services/notify';
 import { Refresh } from '../../core/services/refresh';
 import { confirm } from '../../shared/confirm-dialog/confirm-dialog';
@@ -43,6 +43,7 @@ export class AccountsPage {
     this.accounts.set(r.accounts); this.total.set(r.total); this.inPockets.set(r.inPockets); this.grandTotal.set(r.grandTotal);
   }
   protected pct = (p: Pocket) => Math.min(100, Math.round((p.balance / (p.goal || 1)) * 100));
+  protected gmfPct = (g: AccountGmf) => Math.min(100, Math.round((g.used / (g.limit || 1)) * 100));
 
   private done(ref: { afterClosed(): { subscribe(fn: (ok: boolean | undefined) => void): unknown } }) { ref.afterClosed().subscribe((ok) => ok && this.refresh.bump()); }
 

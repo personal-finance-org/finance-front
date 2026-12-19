@@ -523,7 +523,11 @@
     "type_deposit": "Entrou na caixinha",
     "type_withdraw": "Saiu da caixinha",
     "type_spend": "Despesa paga",
-    "type_refund": "Despesa excluída (dinheiro devolvido)"
+    "type_refund": "Despesa excluída (dinheiro devolvido)",
+    "ofGoal": "de {{goal}}",
+    "goalProgress": "{{pct}}% da meta · faltam {{left}}",
+    "goalReached": "Meta atingida!",
+    "noGoal": "Sem meta"
   },
   "lock": {
     "section": "Bloqueio do app",
@@ -640,5 +644,20 @@
     "includesUnplanned": "Inclui {{value}} não planejado",
     "unplannedHint": "Gasto deste mês sem item na previsão",
     "addToForecast": "Adicionar à previsão"
+  },
+  "gmf": {
+    "exemptTitle": "Isenta do 4x1000",
+    "canSpend": "Você ainda pode sacar este mês sem pagar 4x1000:",
+    "usedOf": "Saíram {{used}} de {{limit}} (teto de 350 UVT por mês)",
+    "over": "Você passou do teto em {{over}}: cerca de {{tax}} de 4x1000",
+    "notExempt": "Não isenta: saíram {{used}} este mês, cerca de {{tax}} de 4x1000",
+    "field": "4x1000",
+    "mode_taxed": "Paga 4x1000",
+    "mode_exempt": "Isenta (até 350 UVT por mês)",
+    "mode_none": "Não se aplica (vale, cartão de benefícios)",
+    "hint_taxed": "Conta bancária comum: paga 4 a cada 1.000 que sai.",
+    "hint_exempt": "A que você marcou no banco. Só pode haver uma: ao escolhê-la, ela sai da outra.",
+    "hint_none": "Não é conta bancária, como um vale de bem-estar. Sem teto e não ocupa a vaga da isenta.",
+    "noGmfChip": "Sem 4x1000"
   }
 }

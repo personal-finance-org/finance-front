@@ -523,7 +523,11 @@
     "type_deposit": "Added to the pocket",
     "type_withdraw": "Taken out of the pocket",
     "type_spend": "Expense paid",
-    "type_refund": "Expense deleted (money returned)"
+    "type_refund": "Expense deleted (money returned)",
+    "ofGoal": "of {{goal}}",
+    "goalProgress": "{{pct}}% of goal · {{left}} to go",
+    "goalReached": "Goal reached!",
+    "noGoal": "No goal"
   },
   "lock": {
     "section": "App lock",
@@ -640,5 +644,20 @@
     "includesUnplanned": "Includes {{value}} unplanned",
     "unplannedHint": "Spent this month without a forecast item",
     "addToForecast": "Add to forecast"
+  },
+  "gmf": {
+    "exemptTitle": "Exempt from 4x1000",
+    "canSpend": "You can still take out this month tax-free:",
+    "usedOf": "{{used}} out of {{limit}} (350 UVT monthly cap)",
+    "over": "You went {{over}} over the cap: about {{tax}} in 4x1000 tax",
+    "notExempt": "Not exempt: {{used}} went out this month, about {{tax}} in 4x1000 tax",
+    "field": "4x1000 tax",
+    "mode_taxed": "Pays 4x1000",
+    "mode_exempt": "Exempt (up to 350 UVT a month)",
+    "mode_none": "Does not apply (voucher, benefits card)",
+    "hint_taxed": "Regular bank account: pays 4 for every 1,000 that goes out.",
+    "hint_exempt": "The one you registered with your bank. Only one is allowed: choosing it removes it from the other.",
+    "hint_none": "Not a bank account, like a wellness voucher. No cap and it does not use the exempt slot.",
+    "noGmfChip": "No 4x1000"
   }
 }

@@ -93,11 +93,42 @@
             {{ 'pocket.total' | translate }} {{ a.totalBalance | money }}
           </div>
         }
+        @if (a.gmf; as g) {
+          @if (g.exempt) {
+            <div class="gmf" [class.over]="g.used > g.limit!">
+              <div class="gmf-head">
+                <mat-icon>verified</mat-icon>
+                <b>{{ 'gmf.exemptTitle' | translate }}</b>
+              </div>
+              @if (g.used <= g.limit!) {
+                <span
+                  >{{ 'gmf.canSpend' | translate }}
+                  <strong class="num">{{ g.remaining! | money }}</strong></span
+                >
+              } @else {
+                <span class="warn-text"
+                  >{{ 'gmf.over' | translate: { over: (g.used - g.limit! | money), tax: (g.tax | money) } }}</span
+                >
+              }
+              <div class="progress-track"><span [style.width.%]="gmfPct(g)"></span></div>
+              <span class="muted small num">{{
+                'gmf.usedOf' | translate: { used: (g.used | money), limit: (g.limit! | money) }
+              }}</span>
+            </div>
+          } @else if (g.used > 0) {
+            <p class="muted small num">
+              {{ 'gmf.notExempt' | translate: { tax: (g.tax | money), used: (g.used | money) } }}
+            </p>
+          }
+        }
         @if (a.description) {
           <p class="muted">{{ a.description }}</p>
         }
         @if (a.allowNegative) {
           <span class="chip warn">{{ 'acc.overdraft' | translate }}</span>
+        }
+        @if (a.noGmf && a.type !== 'cash') {
+          <span class="chip ok">{{ 'gmf.noGmfChip' | translate }}</span>
         }
 
         <div class="pockets">
@@ -105,15 +136,33 @@
             <div class="pk">
               <span class="em">{{ p.icon || '👛' }}</span>
               <div class="pmain">
-                <b>{{ p.name }}</b>
-                <span class="muted num small"
-                  >{{ p.balance | money }}
+                <b class="pname">{{ p.name }}</b>
+                <div class="pamounts num">
+                  <strong class="pbal">{{ p.balance | money }}</strong>
                   @if (p.goal) {
-                    · {{ 'pocket.goalShort' | translate }} {{ p.goal | money }}
+                    <span class="muted">{{ 'pocket.ofGoal' | translate: { goal: (p.goal | money) } }}</span>
                   }
-                </span>
+                </div>
                 @if (p.goal) {
-                  <div class="progress-track"><span [style.width.%]="pct(p)"></span></div>
+                  <div
+                    class="progress-track"
+                    role="progressbar"
+                    [attr.aria-valuenow]="pct(p)"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    [class.done]="p.balance >= p.goal"
+                  >
+                    <span [style.width.%]="pct(p)"></span>
+                  </div>
+                  <span class="muted small num">
+                    @if (p.balance >= p.goal) {
+                      <span class="income">{{ 'pocket.goalReached' | translate }}</span>
+                    } @else {
+                      {{ 'pocket.goalProgress' | translate: { pct: pct(p), left: (p.goal - p.balance | money) } }}
+                    }
+                  </span>
+                } @else {
+                  <span class="muted small">{{ 'pocket.noGoal' | translate }}</span>
                 }
               </div>
               <button

@@ -16,9 +16,12 @@ export interface PocketMovement { _id: string; type: 'deposit' | 'withdraw' | 's
 /** `balance` es el saldo DISPONIBLE (lo que se puede gastar); lo apartado está en `pockets`. */
 export interface Account {
   _id: string; name: string; type: AccountType; balance: number;
-  allowNegative: boolean; archived: boolean; description?: string;
+  allowNegative: boolean; archived: boolean; description?: string; gmfExempt?: boolean; noGmf?: boolean;
   pockets: Pocket[]; pocketsTotal: number; totalBalance: number;
+  /** 4x1000 del mes (null en efectivo). En la exenta trae `limit` (350 UVT) y `remaining`. */
+  gmf?: AccountGmf | null;
 }
+export interface AccountGmf { exempt: boolean; used: number; limit?: number; remaining?: number; tax: number; }
 export interface AccountsResponse { total: number; inPockets: number; grandTotal: number; accounts: Account[]; }
 
 export interface Category {

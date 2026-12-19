@@ -523,7 +523,11 @@
     "type_deposit": "Entró al bolsillo",
     "type_withdraw": "Salió del bolsillo",
     "type_spend": "Pago de un gasto",
-    "type_refund": "Gasto eliminado (plata devuelta)"
+    "type_refund": "Gasto eliminado (plata devuelta)",
+    "ofGoal": "de {{goal}}",
+    "goalProgress": "{{pct}}% de la meta · faltan {{left}}",
+    "goalReached": "¡Meta cumplida!",
+    "noGoal": "Sin meta"
   },
   "lock": {
     "section": "Bloqueo de la app",
@@ -640,5 +644,20 @@
     "includesUnplanned": "Incluye {{value}} no planeado",
     "unplannedHint": "Gasto de este mes sin concepto en el pronóstico",
     "addToForecast": "Agregar al pronóstico"
+  },
+  "gmf": {
+    "exemptTitle": "Exenta de 4x1000",
+    "canSpend": "Puedes sacar este mes sin pagar 4x1000:",
+    "usedOf": "Ha salido {{used}} de {{limit}} (tope de 350 UVT al mes)",
+    "over": "Pasaste el tope por {{over}}: pagas unos {{tax}} de 4x1000",
+    "notExempt": "No exenta: este mes salió {{used}}, unos {{tax}} de 4x1000",
+    "field": "4x1000",
+    "mode_taxed": "Paga 4x1000",
+    "mode_exempt": "Exenta (hasta 350 UVT al mes)",
+    "mode_none": "No aplica (bono, tarjeta de beneficios)",
+    "hint_taxed": "Cuenta de banco normal: paga 4 por cada 1.000 que sale.",
+    "hint_exempt": "La que marcaste en el banco. Solo puede haber una: al elegirla se quita de la otra.",
+    "hint_none": "No es cuenta de banco, como un bono de bienestar. No tiene tope ni ocupa el cupo de la exenta.",
+    "noGmfChip": "Sin 4x1000"
   }
 }
