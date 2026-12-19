@@ -50,14 +50,19 @@ export type RecurringStatus = 'overdue' | 'due_soon' | 'ok' | 'paused';
 export interface Recurring {
   _id: string; name: string; amount: number; frequency: Frequency; nextDueDate: string; active: boolean;
   reminderDaysBefore: number; lastPaidAt?: string; notes?: string; status: RecurringStatus;
-  accountId: Ref; categoryId: Ref; pocketId?: Ref | null;
+  /** Se paga con una cuenta (y quizá un bolsillo suyo) o con una tarjeta de crédito (`cardId`). */
+  accountId?: Ref; categoryId: Ref; pocketId?: Ref | null; cardId?: Ref | null;
 }
 export interface RecurringResponse { monthlyTotal: number; items: Recurring[]; }
 
 export interface Debt {
   _id: string; name: string; creditor: string; reference?: string; type: DebtType;
   originalAmount: number; currentBalance: number; interestRateAnnual: number; minimumPayment: number;
-  paymentDueDay?: number; status: 'active' | 'paid'; notes?: string; paidOffAt?: string;
+  paymentDueDay?: number; status: 'active' | 'paid' | 'closed'; notes?: string; paidOffAt?: string;
+  /** Solo tarjetas canceladas (status = closed). Una tarjeta en 0 sigue 'active' (al día). */
+  closedAt?: string;
+  /** Cuenta (y bolsillo) con la que se paga normalmente: viene elegida al abonar. */
+  paymentAccountId?: string; paymentPocketId?: string;
   /** Solo tarjetas de crédito: cupo total y lo que queda disponible (null = sin cupo definido). */
   creditLimit?: number | null; availableCredit: number | null;
   paidAmount: number; progressPercent: number; paidThisMonth: number; minimumPaidThisMonth: boolean;

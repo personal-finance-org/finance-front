@@ -13,6 +13,7 @@ import { dateToIso, toDateInput, todayStr } from '../../core/utils/date';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
 import { Account, Category, Debt, Transaction, TxType } from '../../core/models/models';
 import { accountSource, cardIdOf, cardSource, parseSource, pocketSource } from '../../core/utils/source';
+import { usableCards } from '../../core/utils/credit';
 import { Notify } from '../../core/services/notify';
 import { DateField } from '../../shared/date-field/date-field';
 import { MoneyInput } from '../../shared/money-input/money-input';
@@ -117,7 +118,7 @@ export class TransactionDialog {
     Promise.all([this.api.accounts(), this.api.categories(), this.api.debts()]).then(([a, c, d]) => {
       this.accounts.set(a.accounts);
       this.allCategories.set(c);
-      this.cards.set(d.items.filter((x) => x.type === 'credit_card'));
+      this.cards.set(usableCards(d.items));
       if (!this.editing && !this.form.controls.source.value && a.accounts[0]) this.form.patchValue({ source: this.defaultAccount() });
     });
   }

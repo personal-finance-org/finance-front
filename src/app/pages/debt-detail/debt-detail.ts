@@ -6,7 +6,7 @@ import { Router, RouterLink } from '@angular/router';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Api } from '../../core/services/api';
 import { DEBT_ICONS } from '../../core/utils/constants';
-import { creditUsedPct } from '../../core/utils/credit';
+import { cardUpToDate, creditUsedPct } from '../../core/utils/credit';
 import { LocalDatePipe } from '../../core/pipes/local-date.pipe';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
 import { Debt, DebtPayment } from '../../core/models/models';
@@ -32,6 +32,7 @@ export class DebtDetailPage {
   private readonly refresh = inject(Refresh);
   protected readonly icons = DEBT_ICONS;
   protected readonly usedPct = creditUsedPct;
+  protected readonly upToDate = cardUpToDate;
   protected readonly debt = signal<Debt | null>(null);
   protected readonly payments = signal<DebtPayment[]>([]);
 
@@ -56,6 +57,12 @@ export class DebtDetailPage {
       : { title: 'debt.deletePaymentTitle', message: 'debt.deletePaymentMessage', confirm: 'common.delete', danger: true });
     if (!ok) return;
     if (await this.notify.attempt(() => this.api.deleteDebtPayment(this.id(), p._id), isCharge ? 'debt.chargeDeleted' : 'debt.paymentDeleted')) this.refresh.bump();
+  }
+
+  /** Cancelar (cuando se cancela en el banco; debe estar en 0) o reactivar una tarjeta. */
+  protected async setClosed(d: Debt, closed: boolean) {
+    if (closed && !(await confirm(this.dialog, { title: 'debt.closeTitle', message: 'debt.closeMessage', params: { name: d.name }, confirm: 'debt.closeCard' }))) return;
+    if (await this.notify.attempt(() => this.api.updateDebt(d._id, { closed }), closed ? 'debt.cardClosed' : 'debt.cardReopened')) this.refresh.bump();
   }
 
   protected async remove(d: Debt) {

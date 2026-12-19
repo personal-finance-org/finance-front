@@ -10,7 +10,7 @@ import { Api } from '../../core/services/api';
 import { dateToIso, todayStr } from '../../core/utils/date';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
 import { Account, Debt } from '../../core/models/models';
-import { parseSource } from '../../core/utils/source';
+import { debtPaymentSource, parseSource } from '../../core/utils/source';
 import { Notify } from '../../core/services/notify';
 import { DateField } from '../../shared/date-field/date-field';
 import { MoneyInput } from '../../shared/money-input/money-input';
@@ -38,8 +38,21 @@ export class PaymentDialog {
   protected readonly total = signal(0);
 
   constructor() {
-    this.api.accounts().then((a) => this.accounts.set(a.accounts));
+    this.api.accounts().then((a) => {
+      this.accounts.set(a.accounts);
+      this.preselect(a.accounts);
+    });
     this.form.valueChanges.subscribe(() => this.total.set(this.rows.getRawValue().reduce((s, r) => s + Number(r.amount || 0), 0)));
+  }
+
+  /** Si la deuda tiene cuenta/bolsillo de pago habitual con plata, viene elegido (se puede cambiar). */
+  private preselect(accounts: Account[]) {
+    const value = debtPaymentSource(this.debt);
+    const src = value ? parseSource(value, accounts) : null;
+    if (!src || this.form.controls.source.value) return;
+    const acc = accounts.find((a) => a._id === src.accountId);
+    const balance = src.pocketId ? acc?.pockets.find((p) => p._id === src.pocketId)?.balance : acc?.balance;
+    if (balance != null && balance > 0) this.form.patchValue({ source: value });
   }
 
   protected min() { return Math.min(this.debt.minimumPayment, this.debt.currentBalance); }

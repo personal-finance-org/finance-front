@@ -68,6 +68,14 @@
         >%</span
       ></mat-form-field
     >
+    <app-source-field
+      class="full"
+      formControlName="paySource"
+      [accounts]="accounts()"
+      [label]="'debt.payFromDefault' | translate"
+      [noneLabel]="'debt.noPayFromDefault' | translate"
+      [hint]="'debt.payFromDefaultHint' | translate"
+    />
     <mat-form-field class="full"
       ><mat-label>{{ 'tx.notes' | translate }}</mat-label
       ><input matInput formControlName="notes"

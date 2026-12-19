@@ -206,7 +206,12 @@
     "type": "Tipo",
     "initialBalance": "Saldo inicial",
     "description": "Descrição",
-    "allowNegative": "Permitir saldo negativo (cheque especial)"
+    "allowNegative": "Permitir saldo negativo (cheque especial)",
+    "cardsTitle": "Cartões de crédito",
+    "cardsHint": "O que você deve em cada cartão e o limite que sobra. Não soma ao seu disponível: é dinheiro do banco.",
+    "cardOwed": "Você deve",
+    "cardPaidFrom": "Pago com {{from}}",
+    "cardNoPayFrom": "Sem conta de pagamento habitual"
   },
   "accountType": {
     "cash": "Dinheiro",
@@ -272,7 +277,8 @@
     "payTitle": "Pagar {{name}}",
     "payHelp": "Será registrado como despesa recorrente e a próxima data avançará um período.",
     "payAmount": "Valor deste pagamento",
-    "payAccount": "Pagar com"
+    "payAccount": "Pagar com",
+    "pay": "Pagar"
   },
   "frequency": {
     "weekly": "Semanal",
@@ -383,7 +389,21 @@
     "ofLimit": "de {{limit}} de limite",
     "chargeDefaultCategory": "Dívidas (padrão)",
     "chargeCardHint": "Fica como despesa em Movimentações e usa o limite",
-    "cardPaymentHint": "Registrado como transferência para o cartão: as compras já contaram como despesa"
+    "cardPaymentHint": "Registrado como transferência para o cartão: as compras já contaram como despesa",
+    "filterClosed": "Canceladas",
+    "closedChip": "Cancelado",
+    "upToDateChip": "Em dia",
+    "cardUpToDate": "Em dia: você não deve nada e tem todo o limite disponível",
+    "closeCard": "Cancelar cartão",
+    "reopenCard": "Reativar cartão",
+    "closeTitle": "Cancelar «{{name}}»",
+    "closeMessage": "Faça isso só se você cancelou o cartão no banco. Ele não aparecerá mais para pagar nem nas dívidas ativas, mas o histórico é mantido. Você pode reativá-lo quando quiser.",
+    "cardClosed": "Cartão cancelado",
+    "cardReopened": "Cartão reativado",
+    "cardClosedOn": "Cartão cancelado em",
+    "payFromDefault": "Conta de pagamento habitual (opcional)",
+    "noPayFromDefault": "Sem conta habitual",
+    "payFromDefaultHint": "Vem selecionada ao pagar e é atualizada com a última que você usar"
   },
   "debtType": {
     "credit_card": "Cartão de crédito",
@@ -471,7 +491,9 @@
     "forecastDuplicate": "Esse item já está na previsão",
     "overCredit": "A compra ultrapassa o limite disponível do cartão ({{available}})",
     "cardPurchasePaid": "Não é possível excluir a compra: parte dela já foi paga. Exclua esses pagamentos primeiro",
-    "creditLimitCardOnly": "O limite só se aplica a cartões de crédito"
+    "creditLimitCardOnly": "O limite só se aplica a cartões de crédito",
+    "cardNotZero": "Para cancelar o cartão, primeiro pague-o por completo",
+    "cardClosed": "O cartão está cancelado; reative-o para usá-lo"
   },
   "pwa": {
     "install": "Instalar app",

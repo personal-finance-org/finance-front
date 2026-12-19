@@ -206,7 +206,12 @@
     "type": "Tipo",
     "initialBalance": "Saldo inicial",
     "description": "Descripción",
-    "allowNegative": "Permitir saldo negativo (sobregiro)"
+    "allowNegative": "Permitir saldo negativo (sobregiro)",
+    "cardsTitle": "Tarjetas de crédito",
+    "cardsHint": "Lo que debes en cada tarjeta y el cupo que te queda. No suma a tu disponible: es plata del banco.",
+    "cardOwed": "Debes",
+    "cardPaidFrom": "Se paga con {{from}}",
+    "cardNoPayFrom": "Sin cuenta de pago habitual"
   },
   "accountType": {
     "cash": "Efectivo",
@@ -272,7 +277,8 @@
     "payTitle": "Pagar {{name}}",
     "payHelp": "Se registrará como gasto frecuente y la próxima fecha avanzará un período.",
     "payAmount": "Monto de este pago",
-    "payAccount": "Pagar desde"
+    "payAccount": "Pagar desde",
+    "pay": "Pagar"
   },
   "frequency": {
     "weekly": "Semanal",
@@ -383,7 +389,21 @@
     "ofLimit": "de {{limit}} de cupo",
     "chargeDefaultCategory": "Deudas (por defecto)",
     "chargeCardHint": "Queda como gasto en Movimientos y descuenta del cupo",
-    "cardPaymentHint": "Se registra como transferencia a la tarjeta: las compras ya contaron como gasto"
+    "cardPaymentHint": "Se registra como transferencia a la tarjeta: las compras ya contaron como gasto",
+    "filterClosed": "Canceladas",
+    "closedChip": "Cancelada",
+    "upToDateChip": "Al día",
+    "cardUpToDate": "Al día: no debes nada y tienes todo el cupo disponible",
+    "closeCard": "Cancelar tarjeta",
+    "reopenCard": "Reactivar tarjeta",
+    "closeTitle": "Cancelar «{{name}}»",
+    "closeMessage": "Hazlo solo si cancelaste la tarjeta en el banco. Ya no aparecerá para pagar ni en tus deudas activas, pero su historial se conserva. Puedes reactivarla cuando quieras.",
+    "cardClosed": "Tarjeta cancelada",
+    "cardReopened": "Tarjeta reactivada",
+    "cardClosedOn": "Tarjeta cancelada el",
+    "payFromDefault": "Cuenta de pago habitual (opcional)",
+    "noPayFromDefault": "Sin cuenta habitual",
+    "payFromDefaultHint": "Viene elegida al pagar y se actualiza con la última que uses"
   },
   "debtType": {
     "credit_card": "Tarjeta de crédito",
@@ -471,7 +491,9 @@
     "forecastDuplicate": "Ese concepto ya está en el pronóstico",
     "overCredit": "La compra supera el cupo disponible de la tarjeta ({{available}})",
     "cardPurchasePaid": "No se puede eliminar la compra: ya abonaste parte de ella. Elimina primero esos abonos",
-    "creditLimitCardOnly": "El cupo solo aplica a tarjetas de crédito"
+    "creditLimitCardOnly": "El cupo solo aplica a tarjetas de crédito",
+    "cardNotZero": "Para cancelar la tarjeta primero págala completa",
+    "cardClosed": "La tarjeta está cancelada; reactívala para usarla"
   },
   "pwa": {
     "install": "Instalar app",

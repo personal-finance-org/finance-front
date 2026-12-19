@@ -79,9 +79,12 @@ export class SourceField implements ControlValueAccessor {
     }
     const src = parseSource(v, this.accounts());
     if (!src) return null;
-    const acc = this.accounts().find((a) => a._id === src.accountId)!;
+    // La cuenta puede no estar en la lista (aún cargando, o archivada): no se muestra nada en vez de fallar.
+    const acc = this.accounts().find((a) => a._id === src.accountId);
+    if (!acc) return null;
     if (src.pocketId) {
-      const p = acc.pockets.find((x) => x._id === src.pocketId)!;
+      const p = acc.pockets.find((x) => x._id === src.pocketId);
+      if (!p) return null;
       return { text: `${p.icon || '👛'} ${p.name} · ${acc.name}`, balance: p.balance };
     }
     return { text: acc.name, balance: acc.balance };

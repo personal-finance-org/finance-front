@@ -10,7 +10,7 @@ import { DEBT_ICONS } from '../../core/utils/constants';
 import { LocalDatePipe } from '../../core/pipes/local-date.pipe';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
 import { Debt, DebtsResponse } from '../../core/models/models';
-import { creditUsedPct } from '../../core/utils/credit';
+import { creditUsedPct, cardUpToDate } from '../../core/utils/credit';
 import { Refresh } from '../../core/services/refresh';
 import { ChargeDialog } from '../charge-dialog/charge-dialog';
 import { DebtDialog } from '../debt-dialog/debt-dialog';
@@ -30,6 +30,7 @@ export class DebtsPage {
   protected readonly usedPct = creditUsedPct;
   protected readonly data = signal<DebtsResponse | null>(null);
   protected readonly status = signal('active');
+  protected readonly upToDate = cardUpToDate;
 
   constructor() { effect(() => { this.refresh.version(); untracked(() => this.load()); }); }
 

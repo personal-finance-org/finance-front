@@ -32,6 +32,8 @@ const SERVER_MESSAGES: [RegExp, string, string[]?][] = [
   [/supera el cupo disponible de la tarjeta \((.+)\)$/, 'err.overCredit', ['available']],
   [/^No se puede eliminar la compra/, 'err.cardPurchasePaid'],
   [/^El cupo solo aplica a tarjetas/, 'err.creditLimitCardOnly'],
+  [/^Para cancelar la tarjeta primero/, 'err.cardNotZero'],
+  [/^La tarjeta( ".+")? está cancelada/, 'err.cardClosed'],
   [/^Token/, 'err.session'],
   [/no encontrad[oa]/, 'err.notFound'],
   [/^Este pago ya fue registrado/, 'err.alreadyPaid'],

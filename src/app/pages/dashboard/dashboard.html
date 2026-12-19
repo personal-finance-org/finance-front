@@ -96,7 +96,12 @@
               <b>{{ u.name }}</b>
               <div class="muted small">{{ u.nextDueDate | ldate: 'EEE d MMM' }}</div>
             </div>
-            <b class="num expense">{{ u.amount | money }}</b>
+            <div class="pay">
+              <b class="num expense">{{ u.amount | money }}</b>
+              <button matButton="tonal" (click)="pay(u.id)" [disabled]="paying() === u.id">
+                {{ 'rec.pay' | translate }}
+              </button>
+            </div>
           </div>
         } @empty {
           <div class="empty">

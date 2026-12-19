@@ -59,10 +59,14 @@
           >
           <span class="muted"
             >{{ r.nextDueDate | ldate: 'd MMM y' }} · {{ 'rec.from' | translate }}
-            @if (r.pocketId) {
-              {{ r.pocketId.icon || '👛' }} {{ r.pocketId.name }} ·
-            }
-            {{ r.accountId.name }}</span
+            @if (r.cardId) {
+              💳 {{ r.cardId.name }}
+            } @else {
+              @if (r.pocketId) {
+                {{ r.pocketId.icon || '👛' }} {{ r.pocketId.name }} ·
+              }
+              {{ r.accountId?.name }}
+            }</span
           >
         </div>
         <button matButton="tonal" [disabled]="!r.active" (click)="pay(r)">

@@ -193,3 +193,38 @@ p {
   align-self: flex-start;
   margin-top: 4px;
 }
+
+.cards-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 8px;
+}
+.sec-head h2 {
+  margin: 0;
+  font: var(--mat-sys-title-large);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.sec-head p {
+  margin: 4px 0 0;
+}
+.tc-ico {
+  background: var(--mat-sys-tertiary-container);
+  color: var(--mat-sys-on-tertiary-container);
+}
+.progress-track.used span {
+  background: var(--warn);
+}
+.progress-track.used.full span {
+  background: var(--expense);
+}
+.tc-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}

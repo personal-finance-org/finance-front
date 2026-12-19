@@ -206,7 +206,12 @@
     "type": "Type",
     "initialBalance": "Initial balance",
     "description": "Description",
-    "allowNegative": "Allow negative balance (overdraft)"
+    "allowNegative": "Allow negative balance (overdraft)",
+    "cardsTitle": "Credit cards",
+    "cardsHint": "What you owe on each card and the credit you have left. It's not part of your available money: it's the bank's.",
+    "cardOwed": "You owe",
+    "cardPaidFrom": "Paid from {{from}}",
+    "cardNoPayFrom": "No usual payment account"
   },
   "accountType": {
     "cash": "Cash",
@@ -272,7 +277,8 @@
     "payTitle": "Pay {{name}}",
     "payHelp": "It will be recorded as a recurring expense and the next due date will move forward one period.",
     "payAmount": "Amount of this payment",
-    "payAccount": "Pay from"
+    "payAccount": "Pay from",
+    "pay": "Pay"
   },
   "frequency": {
     "weekly": "Weekly",
@@ -383,7 +389,21 @@
     "ofLimit": "of {{limit}} limit",
     "chargeDefaultCategory": "Debts (default)",
     "chargeCardHint": "Recorded as an expense in Transactions and uses available credit",
-    "cardPaymentHint": "Recorded as a transfer to the card: purchases were already counted as expenses"
+    "cardPaymentHint": "Recorded as a transfer to the card: purchases were already counted as expenses",
+    "filterClosed": "Cancelled",
+    "closedChip": "Cancelled",
+    "upToDateChip": "Up to date",
+    "cardUpToDate": "Up to date: you owe nothing and have your full credit available",
+    "closeCard": "Cancel card",
+    "reopenCard": "Reactivate card",
+    "closeTitle": "Cancel “{{name}}”",
+    "closeMessage": "Only do this if you cancelled the card with your bank. It won't show up for payments or in your active debts, but its history is kept. You can reactivate it anytime.",
+    "cardClosed": "Card cancelled",
+    "cardReopened": "Card reactivated",
+    "cardClosedOn": "Card cancelled on",
+    "payFromDefault": "Usual payment account (optional)",
+    "noPayFromDefault": "No usual account",
+    "payFromDefaultHint": "It's preselected when you pay and updates to the last one you use"
   },
   "debtType": {
     "credit_card": "Credit card",
@@ -471,7 +491,9 @@
     "forecastDuplicate": "That item is already in the forecast",
     "overCredit": "The purchase exceeds the card's available credit ({{available}})",
     "cardPurchasePaid": "Can't delete the purchase: part of it was already paid. Delete those payments first",
-    "creditLimitCardOnly": "A credit limit only applies to credit cards"
+    "creditLimitCardOnly": "A credit limit only applies to credit cards",
+    "cardNotZero": "Pay the card in full before cancelling it",
+    "cardClosed": "The card is cancelled; reactivate it to use it"
   },
   "pwa": {
     "install": "Install app",

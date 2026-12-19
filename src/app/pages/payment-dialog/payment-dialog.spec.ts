@@ -46,4 +46,18 @@ describe('PaymentDialog', () => {
     expect(el.querySelector('app-source-field .mat-form-field-invalid')).not.toBeNull();
     expect(el.querySelector('app-source-field .mat-mdc-form-field-required-marker')).not.toBeNull();
   });
+
+  it('viene elegida la cuenta de pago habitual si tiene plata', () => {
+    const c = fixture.componentInstance as any;
+    c.debt.paymentAccountId = 'a1';
+    c.preselect([{ _id: 'a1', balance: 500, pockets: [] }]);
+    expect(c.form.controls.source.value).toBe('a:a1');
+  });
+
+  it('no la elige si la cuenta habitual no tiene plata', () => {
+    const c = fixture.componentInstance as any;
+    c.debt.paymentAccountId = 'a1';
+    c.preselect([{ _id: 'a1', balance: 0, pockets: [] }]);
+    expect(c.form.controls.source.value).toBe('');
+  });
 });

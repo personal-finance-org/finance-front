@@ -50,15 +50,40 @@
     </section>
 
     @if (d.status === 'active') {
+      @if (upToDate(d)) {
+        <div class="card done">
+          <mat-icon>verified</mat-icon> {{ 'debt.cardUpToDate' | translate }}
+        </div>
+      }
       <div class="actions">
-        <button matButton="filled" (click)="payMin(d)">
-          <mat-icon>payments</mat-icon> {{ 'debt.pay' | translate }}
-        </button>
-        <button matButton="tonal" (click)="pay(d)">
-          <mat-icon>add_card</mat-icon> {{ 'debt.addPayments' | translate }}
-        </button>
+        @if (d.currentBalance > 0) {
+          <button matButton="filled" (click)="payMin(d)">
+            <mat-icon>payments</mat-icon> {{ 'debt.pay' | translate }}
+          </button>
+          <button matButton="tonal" (click)="pay(d)">
+            <mat-icon>add_card</mat-icon> {{ 'debt.addPayments' | translate }}
+          </button>
+        }
         <button matButton="outlined" (click)="charge(d)">
           <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
+        </button>
+        @if (upToDate(d)) {
+          <button matButton (click)="setClosed(d, true)">
+            <mat-icon>credit_card_off</mat-icon> {{ 'debt.closeCard' | translate }}
+          </button>
+        }
+      </div>
+    } @else if (d.status === 'closed') {
+      <div class="card done closed">
+        <mat-icon>credit_card_off</mat-icon>
+        <span
+          >{{ 'debt.cardClosedOn' | translate }}
+          @if (d.closedAt) {
+            {{ d.closedAt | ldate: 'd MMM y' }}
+          }</span
+        >
+        <button matButton (click)="setClosed(d, false)">
+          <mat-icon>credit_card</mat-icon> {{ 'debt.reopenCard' | translate }}
         </button>
       </div>
     } @else {

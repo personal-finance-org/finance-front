@@ -1,4 +1,4 @@
-import { Component, computed, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
@@ -9,13 +9,15 @@ import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Api } from '../../core/services/api';
 import { DEBT_TYPES } from '../../core/utils/constants';
-import { Debt, DebtType } from '../../core/models/models';
+import { Account, Debt, DebtType } from '../../core/models/models';
+import { debtPaymentSource, NO_SOURCE, parseSource } from '../../core/utils/source';
+import { SourceField } from '../../shared/source-field/source-field';
 import { Notify } from '../../core/services/notify';
 import { MoneyInput } from '../../shared/money-input/money-input';
 
 @Component({
   selector: 'app-debt-dialog',
-  imports: [MoneyInput, ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatFormField, MatLabel, MatHint, MatPrefix, MatSuffix, MatInput, MatSelect, MatOption, TranslatePipe],
+  imports: [MoneyInput, SourceField, ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatFormField, MatLabel, MatHint, MatPrefix, MatSuffix, MatInput, MatSelect, MatOption, TranslatePipe],
   templateUrl: './debt-dialog.html',
 })
 export class DebtDialog {
@@ -38,7 +40,10 @@ export class DebtDialog {
     creditLimit: [this.data?.creditLimit ?? (null as number | null)],
     interestRateAnnual: [this.data?.interestRateAnnual ?? 0],
     notes: [this.data?.notes ?? ''],
+    /** Cuenta o bolsillo con que se paga normalmente (opcional): viene elegido al abonar. */
+    paySource: [this.data ? debtPaymentSource(this.data) || NO_SOURCE : NO_SOURCE],
   });
+  protected readonly accounts = signal<Account[]>([]);
 
   private readonly type = toSignal(this.form.controls.type.valueChanges, { initialValue: this.form.controls.type.value });
   /** Una tarjeta de crédito tiene cupo y puede empezar sin deuda: se pide "lo que debes hoy" en vez del valor original. */
@@ -47,12 +52,20 @@ export class DebtDialog {
   constructor() {
     this.form.controls.type.valueChanges.subscribe(() => this.setRequired());
     this.setRequired();
+    this.api.accounts().then((a) => this.accounts.set(a.accounts));
   }
 
   private setRequired() {
     const c = this.form.controls;
     c.originalAmount.setValidators(this.data || this.isCard() ? [] : [Validators.required, Validators.min(0.01)]);
     c.originalAmount.updateValueAndValidity({ emitEvent: false });
+  }
+
+  /** null quita la cuenta habitual (al editar); al crear se omite. */
+  private paymentFields(value: string) {
+    const src = value && value !== NO_SOURCE ? parseSource(value, this.accounts()) : null;
+    if (src) return { paymentAccountId: src.accountId, paymentPocketId: src.pocketId ?? null };
+    return this.data ? { paymentAccountId: null, paymentPocketId: null } : {};
   }
 
   protected async save() {
@@ -64,6 +77,7 @@ export class DebtDialog {
       minimumPayment: Number(v.minimumPayment || 0), interestRateAnnual: Number(v.interestRateAnnual || 0),
       paymentDueDay: v.paymentDueDay ? Number(v.paymentDueDay) : undefined,
       ...(card ? { creditLimit: v.creditLimit ? Number(v.creditLimit) : null } : {}),
+      ...this.paymentFields(v.paySource),
     };
     const owed = Number(v.currentBalance || 0);
     const ok = await this.notify.attempt(() => this.data

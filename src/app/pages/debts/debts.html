@@ -49,6 +49,7 @@
     }}</mat-button-toggle><mat-button-toggle value="paid">{{
       'debt.filterPaid' | translate
     }}</mat-button-toggle
+    ><mat-button-toggle value="closed">{{ 'debt.filterClosed' | translate }}</mat-button-toggle
     ><mat-button-toggle value="">{{ 'common.allF' | translate }}</mat-button-toggle>
   </mat-button-toggle-group>
 
@@ -69,6 +70,10 @@
           </div>
           @if (x.status === 'paid') {
             <span class="chip ok">{{ 'debt.paidChip' | translate }}</span>
+          } @else if (x.status === 'closed') {
+            <span class="chip">{{ 'debt.closedChip' | translate }}</span>
+          } @else if (upToDate(x)) {
+            <span class="chip ok">{{ 'debt.upToDateChip' | translate }}</span>
           }
           <mat-icon class="eye" [title]="'debt.viewDetail' | translate" aria-hidden="true">visibility</mat-icon>
         </header>
@@ -119,14 +124,16 @@
           >
         }
         <div class="card-actions">
-          @if (x.status === 'active') {
+          @if (x.status === 'active' && x.currentBalance > 0) {
             <button matButton="filled" (click)="pay($event, x)">
               <mat-icon>payments</mat-icon> {{ 'debt.pay' | translate }}
             </button>
           }
-          <button matButton="tonal" (click)="charge($event, x)">
-            <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
-          </button>
+          @if (x.status !== 'closed') {
+            <button matButton="tonal" (click)="charge($event, x)">
+              <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
+            </button>
+          }
         </div>
       </a>
     } @empty {

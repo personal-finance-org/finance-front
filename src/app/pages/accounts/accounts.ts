@@ -8,7 +8,10 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Api } from '../../core/services/api';
 import { ACCOUNT_ICONS } from '../../core/utils/constants';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
-import { Account, AccountGmf, Pocket } from '../../core/models/models';
+import { Account, AccountGmf, Debt, Pocket } from '../../core/models/models';
+import { cardUpToDate, creditUsedPct, usableCards } from '../../core/utils/credit';
+import { openPay } from '../payment-dialog/payment-dialog';
+import { RouterLink } from '@angular/router';
 import { Notify } from '../../core/services/notify';
 import { Refresh } from '../../core/services/refresh';
 import { confirm } from '../../shared/confirm-dialog/confirm-dialog';
@@ -20,7 +23,7 @@ import { AccountDialog } from '../account-dialog/account-dialog';
 
 @Component({
   selector: 'app-accounts',
-  imports: [MoneyPipe, MatIcon, MatButton, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, MatSlideToggle, TranslatePipe],
+  imports: [MoneyPipe, MatIcon, MatButton, MatIconButton, MatMenu, MatMenuItem, MatMenuTrigger, MatSlideToggle, RouterLink, TranslatePipe],
   templateUrl: './accounts.html',
   styleUrl: './accounts.scss',
 })
@@ -35,13 +38,26 @@ export class AccountsPage {
   protected readonly inPockets = signal(0);
   protected readonly grandTotal = signal(0);
   protected readonly showArchived = signal(false);
+  /** Tarjetas de crédito vigentes: se muestran aparte, no suman al disponible (son plata que se debe). */
+  protected readonly cards = signal<Debt[]>([]);
+  protected readonly usedPct = creditUsedPct;
+  protected readonly upToDate = cardUpToDate;
 
   constructor() { effect(() => { this.refresh.version(); untracked(() => this.load()); }); }
 
   protected async load() {
     const r = await this.api.accounts(this.showArchived());
     this.accounts.set(r.accounts); this.total.set(r.total); this.inPockets.set(r.inPockets); this.grandTotal.set(r.grandTotal);
+    this.cards.set(usableCards((await this.api.debts()).items));
   }
+  /** Nombre de la cuenta (y bolsillo) con que se paga normalmente una tarjeta. */
+  protected payFrom(c: Debt): string | null {
+    const acc = this.accounts().find((a) => a._id === c.paymentAccountId);
+    if (!acc) return null;
+    const p = c.paymentPocketId ? acc.pockets.find((x) => x._id === c.paymentPocketId) : null;
+    return p ? `${p.icon || '👛'} ${p.name} · ${acc.name}` : acc.name;
+  }
+  protected payCard(c: Debt) { openPay(this.dialog, c).subscribe((ok) => ok && this.refresh.bump()); }
   protected pct = (p: Pocket) => Math.min(100, Math.round((p.balance / (p.goal || 1)) * 100));
   protected gmfPct = (g: AccountGmf) => Math.min(100, Math.round((g.used / (g.limit || 1)) * 100));
 
