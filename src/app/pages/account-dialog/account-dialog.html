@@ -26,6 +26,17 @@
     <mat-checkbox formControlName="allowNegative">{{
       'acc.allowNegative' | translate
     }}</mat-checkbox>
+    @if (form.controls.type.value !== 'cash') {
+      <mat-form-field
+        ><mat-label>{{ 'gmf.field' | translate }}</mat-label>
+        <mat-select formControlName="gmf">
+          @for (g of gmfModes; track g) {
+            <mat-option [value]="g">{{ 'gmf.mode_' + g | translate }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ 'gmf.hint_' + form.controls.gmf.value | translate }}</mat-hint>
+      </mat-form-field>
+    }
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end" class="dialog-actions">
