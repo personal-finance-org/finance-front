@@ -49,6 +49,7 @@
     }}</mat-button-toggle><mat-button-toggle value="paid">{{
       'debt.filterPaid' | translate
     }}</mat-button-toggle
+    ><mat-button-toggle value="closed">{{ 'debt.filterClosed' | translate }}</mat-button-toggle
     ><mat-button-toggle value="">{{ 'common.allF' | translate }}</mat-button-toggle>
   </mat-button-toggle-group>
 
@@ -69,27 +70,50 @@
           </div>
           @if (x.status === 'paid') {
             <span class="chip ok">{{ 'debt.paidChip' | translate }}</span>
+          } @else if (x.status === 'closed') {
+            <span class="chip">{{ 'debt.closedChip' | translate }}</span>
+          } @else if (upToDate(x)) {
+            <span class="chip ok">{{ 'debt.upToDateChip' | translate }}</span>
           }
           <mat-icon class="eye" [title]="'debt.viewDetail' | translate" aria-hidden="true">visibility</mat-icon>
         </header>
-        <div class="bal">
-          <strong class="num">{{ x.currentBalance | money }}</strong><span class="muted"
-            >{{ 'cat.of' | translate }} {{ x.originalAmount | money }}</span
-          >
-        </div>
-        <div class="progress-track"><span [style.width.%]="x.progressPercent"></span></div>
+        @if (x.creditLimit != null) {
+          <!-- Tarjeta con cupo: la barra muestra cuánto del cupo está usado -->
+          <div class="bal">
+            <strong class="num">{{ x.currentBalance | money }}</strong><span class="muted">{{
+              'debt.ofLimit' | translate: { limit: (x.creditLimit | money) }
+            }}</span>
+          </div>
+          <div class="progress-track used" [class.full]="x.availableCredit! <= 0">
+            <span [style.width.%]="usedPct(x)"></span>
+          </div>
+        } @else {
+          <div class="bal">
+            <strong class="num">{{ x.currentBalance | money }}</strong><span class="muted"
+              >{{ 'cat.of' | translate }} {{ x.originalAmount | money }}</span
+            >
+          </div>
+          <div class="progress-track"><span [style.width.%]="x.progressPercent"></span></div>
+        }
         <div class="foot muted">
-          <span>{{ 'debt.paidPct' | translate: { pct: x.progressPercent } }}</span>
-          @if (x.status === 'active' && x.minimumPayment) {
+          @if (x.creditLimit != null) {
+            <span [class.expense]="x.availableCredit! <= 0">{{
+              'tx.creditAvailable' | translate: { amount: (x.availableCredit! | money) }
+            }}</span>
+          } @else {
+            <span>{{ 'debt.paidPct' | translate: { pct: x.progressPercent } }}</span>
+          }
+          @if (x.status === 'active' && x.paymentThisMonth > 0) {
             <span
               class="chip"
               [class.ok]="x.minimumPaidThisMonth"
               [class.warn]="!x.minimumPaidThisMonth"
             >
               @if (x.minimumPaidThisMonth) {
-                {{ 'debt.minPaid' | translate }}
+                {{ (x.type === 'credit_card' ? 'debt.monthPaid' : 'debt.minPaid') | translate }}
               } @else {
-                {{ 'debt.minimumShort' | translate }} {{ x.minimumPayment | money }}
+                {{ (x.type === 'credit_card' ? 'debt.monthPaymentShort' : 'debt.minimumShort') | translate }}
+                {{ x.paymentThisMonth | money }}
               }
             </span>
           }
@@ -101,14 +125,16 @@
           >
         }
         <div class="card-actions">
-          @if (x.status === 'active') {
+          @if (x.status === 'active' && x.currentBalance > 0) {
             <button matButton="filled" (click)="pay($event, x)">
               <mat-icon>payments</mat-icon> {{ 'debt.pay' | translate }}
             </button>
           }
-          <button matButton="tonal" (click)="charge($event, x)">
-            <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
-          </button>
+          @if (x.status !== 'closed' && x.type !== 'credit_line') {
+            <button matButton="tonal" (click)="charge($event, x)">
+              <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
+            </button>
+          }
         </div>
       </a>
     } @empty {

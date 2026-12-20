@@ -12,15 +12,38 @@
       <mat-label>{{ 'debt.chargeNote' | translate }}</mat-label>
       <input matInput formControlName="note" maxlength="300" [placeholder]="'debt.chargeNotePlaceholder' | translate" />
     </mat-form-field>
+    @if (isCard) {
+      <mat-form-field>
+        <mat-label>{{ 'tx.category' | translate }}</mat-label>
+        <mat-select formControlName="categoryId">
+          <mat-option value="">{{ 'debt.chargeDefaultCategory' | translate }}</mat-option>
+          @for (c of categories(); track c._id) {
+            <mat-option [value]="c._id">{{ c.icon }} {{ c.name }}</mat-option>
+          }
+        </mat-select>
+        <mat-hint>{{ 'debt.chargeCardHint' | translate }}</mat-hint>
+      </mat-form-field>
+    }
     <app-date-field [label]="'tx.date' | translate" formControlName="date" />
     <p class="muted total">
       {{ 'debt.newBalance' | translate }}: <b class="num expense">{{ newBalance() | money }}</b>
+      @if (newAvailable() !== null) {
+        <br />
+        <span [class.expense]="newAvailable()! < 0">{{
+          (newAvailable()! < 0 ? 'tx.exceedsCredit' : 'tx.creditAvailable')
+            | translate: { amount: (newAvailable()! | money) }
+        }}</span>
+      }
     </p>
   </form>
 </mat-dialog-content>
 <mat-dialog-actions align="end" class="dialog-actions">
   <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
-  <button matButton="filled" form="chargeform" [disabled]="saving()">
+  <button
+    matButton="filled"
+    form="chargeform"
+    [disabled]="saving() || (newAvailable() !== null && newAvailable()! < 0)"
+  >
     {{ (saving() ? 'common.saving' : 'debt.addCharge') | translate }}
   </button>
 </mat-dialog-actions>

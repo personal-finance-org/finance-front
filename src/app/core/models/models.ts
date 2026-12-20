@@ -1,8 +1,8 @@
 export type TxType = 'income' | 'expense' | 'transfer';
-export type ExpenseKind = 'daily' | 'recurring' | 'debt_payment';
+export type ExpenseKind = 'daily' | 'recurring' | 'debt_payment' | 'interest' | 'fee' | 'insurance';
 export type AccountType = 'cash' | 'bank' | 'savings' | 'wallet' | 'investment';
 export type Frequency = 'weekly' | 'biweekly' | 'monthly' | 'yearly';
-export type DebtType = 'credit_card' | 'loan' | 'mortgage' | 'vehicle' | 'personal' | 'store' | 'other';
+export type DebtType = 'credit_card' | 'credit_line' | 'loan' | 'mortgage' | 'vehicle' | 'personal' | 'store' | 'other';
 
 export interface User { id: string; email: string; name: string; language: 'es' | 'en' | 'pt-BR' | null; currency: string; theme: 'light' | 'dark' | 'system' | null; }
 /** Respuesta de GET/PATCH /users/me (documento de Mongo). */
@@ -32,7 +32,14 @@ export interface Ref { _id: string; name: string; type?: string; icon?: string; 
 export interface Transaction {
   _id: string; type: TxType; amount: number; date: string; description?: string; notes?: string;
   tags: string[]; kind?: ExpenseKind;
-  accountId: Ref; toAccountId?: Ref; categoryId?: Ref; pocketId?: Ref | null;
+  /** Compras con tarjeta: cuotas (1 = contado), si llevan interés y la tasa EA usada. */
+  installments?: number; installmentInterest?: boolean; installmentRateEA?: number;
+  /** Vacía en compras con tarjeta de crédito (ver `cardId`). */
+  accountId?: Ref; toAccountId?: Ref; categoryId?: Ref; pocketId?: Ref | null;
+  /** Compra pagada con esta tarjeta de crédito. */
+  cardId?: Ref & { reference?: string };
+  /** Abono a esta deuda. Si es transferencia sin `toAccountId`, es un pago a tarjeta de crédito. */
+  debtId?: Ref | null;
 }
 export interface Paginated<T> { data: T[]; meta: { total: number; page: number; limit: number; pages: number }; }
 
@@ -45,14 +52,37 @@ export type RecurringStatus = 'overdue' | 'due_soon' | 'ok' | 'paused';
 export interface Recurring {
   _id: string; name: string; amount: number; frequency: Frequency; nextDueDate: string; active: boolean;
   reminderDaysBefore: number; lastPaidAt?: string; notes?: string; status: RecurringStatus;
-  accountId: Ref; categoryId: Ref; pocketId?: Ref | null;
+  /** Se paga con una cuenta (y quizá un bolsillo suyo) o con una tarjeta de crédito (`cardId`). */
+  accountId?: Ref; categoryId: Ref; pocketId?: Ref | null; cardId?: Ref | null;
 }
 export interface RecurringResponse { monthlyTotal: number; items: Recurring[]; }
 
 export interface Debt {
   _id: string; name: string; creditor: string; reference?: string; type: DebtType;
   originalAmount: number; currentBalance: number; interestRateAnnual: number; minimumPayment: number;
-  paymentDueDay?: number; status: 'active' | 'paid'; notes?: string; paidOffAt?: string;
+  paymentDueDay?: number; status: 'active' | 'paid' | 'closed'; notes?: string; paidOffAt?: string;
+  /** Solo tarjetas canceladas (status = closed). Una tarjeta en 0 sigue 'active' (al día). */
+  closedAt?: string;
+  /** Cuenta (y bolsillo) con la que se paga normalmente: viene elegida al abonar. */
+  paymentAccountId?: string; paymentPocketId?: string;
+  /** Lo que toca pagar este mes (tarjetas: cuotas de sus compras + contado del mes pasado; las demás: el mínimo). */
+  paymentThisMonth: number;
+  /** Solo tarjetas: desglose estimado del pago del mes y plan de cada compra a cuotas. */
+  monthCapital?: number; installmentPlans?: InstallmentPlanRow[];
+  /** Intereses del mes que faltan por registrar (tarjetas: estimado del extracto; préstamos: saldo × tasa mensual). */
+  monthInterest?: number;
+  /** Solo tarjetas: día de corte, intereses ya registrados en el periodo y el extracto que se está pagando. */
+  statementDay?: number; registeredInterest?: number; statement?: CardStatement;
+  /** Solo tarjetas: cuota de manejo mensual (se carga sola en cada corte). */
+  handlingFee?: number;
+  /** Créditos: seguro fijo mensual (va dentro de la cuota) y lo que falta pagar de él este mes. */
+  insuranceMonthly?: number; monthInsurance?: number;
+  /** Créditos: seguro variable (% mensual del saldo, por días) y días de intereses desde el último abono. */
+  insuranceRate?: number; lastInterestDate?: string; interestDays?: number;
+  /** Cupo rotativo: sus obligaciones (préstamos hijos). Obligación: el cupo al que pertenece. */
+  obligations?: Debt[]; parentId?: string; startDate?: string;
+  /** Solo tarjetas de crédito: cupo total y lo que queda disponible (null = sin cupo definido). */
+  creditLimit?: number | null; availableCredit: number | null;
   paidAmount: number; progressPercent: number; paidThisMonth: number; minimumPaidThisMonth: boolean;
   minimumRemainingThisMonth: number; nextDueDate: string | null; estimatedMonthsToPayoff: number | null;
 }
@@ -60,9 +90,24 @@ export interface DebtsResponse {
   summary: { activeDebts: number; totalOwed: number; totalMinimumPayments: number; minimumStillPendingThisMonth: number };
   items: Debt[];
 }
+export interface CardStatement {
+  closedOn: string; dueOn: string | null; nextClosesOn: string; nextDueOn: string | null;
+  /** Pago total: todo lo que se debe + intereses del periodo. */
+  total: number;
+  /** Compras del periodo abierto (van en el próximo extracto). */
+  openPurchases: number;
+}
+export interface InstallmentPlanRow {
+  transactionId: string; description: string; date: string; amount: number; installments: number; withInterest: boolean; rateEA: number;
+  current: number; dueThisMonth: boolean; installment: number; installmentInterest: number; remaining: number;
+}
 export interface DebtPayment {
   _id: string; kind?: 'payment' | 'charge'; amount: number; date: string; balanceAfter: number; coversMinimum: boolean; note?: string;
   accountId?: Ref; pocketId?: Ref | null;
+  /** Préstamos: parte del abono que fue intereses. */
+  interestPortion?: number;
+  /** Créditos con seguro: parte del abono que fue seguro. */
+  insurancePortion?: number;
 }
 
 export interface CategoryTotal { categoryId: string; name: string; icon?: string; total: number; count: number; percent: number; }

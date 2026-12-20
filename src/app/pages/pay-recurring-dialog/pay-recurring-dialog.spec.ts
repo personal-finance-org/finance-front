@@ -25,6 +25,9 @@ describe('PayRecurringDialog', () => {
     TestBed.inject(HttpTestingController)
       .expectOne((r) => r.url.endsWith('/accounts'))
       .flush({ accounts: [{ _id: 'a1', name: 'Cuenta', balance: 0, pockets: [] }] });
+    TestBed.inject(HttpTestingController)
+      .expectOne((r) => r.url.endsWith('/debts'))
+      .flush({ items: [] });
     await fixture.whenStable();
     fixture.detectChanges();
   });

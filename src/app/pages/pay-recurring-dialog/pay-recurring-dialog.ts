@@ -7,8 +7,9 @@ import { MatInput } from '@angular/material/input';
 import { TranslatePipe } from '@ngx-translate/core';
 import { Api } from '../../core/services/api';
 import { dateToIso, todayStr } from '../../core/utils/date';
-import { Account, Recurring } from '../../core/models/models';
-import { accountSource, parseSource, pocketSource } from '../../core/utils/source';
+import { Account, Debt, Recurring } from '../../core/models/models';
+import { recurringSource, sourceBody } from '../../core/utils/source';
+import { usableCards } from '../../core/utils/credit';
 import { Notify } from '../../core/services/notify';
 import { DateField } from '../../shared/date-field/date-field';
 import { MoneyInput } from '../../shared/money-input/money-input';
@@ -27,17 +28,21 @@ export class PayRecurringDialog {
   private readonly notify = inject(Notify);
   private readonly fb = inject(FormBuilder).nonNullable;
   protected readonly accounts = signal<Account[]>([]);
+  protected readonly cards = signal<Debt[]>([]);
   protected readonly form = this.fb.group({
     amount: [this.item.amount as number | null, Validators.required],
-    source: [this.item.pocketId ? pocketSource(this.item.pocketId._id) : accountSource(this.item.accountId._id)],
+    source: [recurringSource(this.item)],
     date: [todayStr()],
   });
-  constructor() { this.api.accounts().then((a) => this.accounts.set(a.accounts)); }
+  constructor() {
+    this.api.accounts().then((a) => this.accounts.set(a.accounts));
+    this.api.debts().then((d) => this.cards.set(usableCards(d.items)));
+  }
 
   protected async pay() {
     const v = this.form.getRawValue();
-    const src = parseSource(v.source, this.accounts());
-    const ok = await this.notify.attempt(() => this.api.payRecurring(this.item._id, { amount: Number(v.amount), accountId: src?.accountId, pocketId: src?.pocketId, date: dateToIso(v.date) }), 'rec.paid');
+    const src = sourceBody(v.source, this.accounts());
+    const ok = await this.notify.attempt(() => this.api.payRecurring(this.item._id, { amount: Number(v.amount), ...src, date: dateToIso(v.date) }), 'rec.paid');
     if (ok) this.ref.close(true);
   }
 }

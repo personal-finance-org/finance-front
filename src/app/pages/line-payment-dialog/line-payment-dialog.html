@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>{{ 'line.payTitle' | translate: { name: line.name } }}</h2>
+<mat-dialog-content>
+  <p class="muted">{{ 'line.payHelp' | translate }}</p>
+  <form [formGroup]="form" id="lineform" (ngSubmit)="save()">
+    <div class="tbl" formArrayName="items">
+      <div class="row head muted">
+        <span>{{ 'line.obligation' | translate }}</span><span>{{ 'debt.colCapital' | translate }}</span
+        ><span>{{ 'debt.colInterest' | translate }}</span><span>{{ 'line.colInsurance' | translate }}</span
+        ><span>{{ 'debt.colPayment' | translate }}</span>
+      </div>
+      @for (o of obligations; track o._id; let i = $index) {
+        <div class="row" [formGroupName]="i">
+          <span class="ob"
+            ><b>{{ short(o) }}</b
+            ><small class="muted num"
+              >{{ o.interestRateAnnual }}% ·
+              @if (o.interestDays !== undefined) {
+                {{ 'line.days' | translate: { n: o.interestDays } }} ·
+              }
+              {{ 'line.owes' | translate: { amount: (o.currentBalance | money) } }}</small
+            ></span
+          >
+          <input class="num" appMoney formControlName="capital" [attr.aria-label]="'debt.colCapital' | translate" />
+          <input class="num" appMoney formControlName="interest" [attr.aria-label]="'debt.colInterest' | translate" />
+          <input class="num" appMoney formControlName="insurance" [attr.aria-label]="'line.colInsurance' | translate" />
+          <b class="num">{{ rowTotal(i) | money }}</b>
+        </div>
+      }
+    </div>
+    <div class="foot">
+      <app-source-field
+        formControlName="source"
+        [accounts]="accounts()"
+        [label]="'debt.fromWhere' | translate"
+        [noneLabel]="'debt.noAccountOption' | translate"
+        [invalid]="form.controls.source.invalid && form.controls.source.touched"
+        required
+        disableEmpty
+      />
+      <app-date-field [label]="'tx.date' | translate" formControlName="date" />
+    </div>
+    <p class="total">
+      {{ 'debt.totalToPay' | translate }}: <b class="num">{{ total() | money }}</b>
+    </p>
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="lineform" [disabled]="saving() || total() <= 0">
+    {{ (saving() ? 'common.saving' : 'debt.register') | translate }}
+  </button>
+</mat-dialog-actions>

@@ -33,7 +33,10 @@
         ><mat-option value="">{{ 'common.allF' | translate }}</mat-option
         ><mat-option value="daily">{{ 'tx.kindDaily' | translate }}</mat-option
         ><mat-option value="recurring">{{ 'tx.kindRecurring' | translate }}</mat-option
-        ><mat-option value="debt_payment">{{ 'tx.kindDebt' | translate }}</mat-option></mat-select
+        ><mat-option value="debt_payment">{{ 'tx.kindDebt' | translate }}</mat-option
+        ><mat-option value="interest">{{ 'tx.kindInterest' | translate }}</mat-option
+        ><mat-option value="fee">{{ 'tx.kindFee' | translate }}</mat-option
+        ><mat-option value="insurance">{{ 'tx.kindInsurance' | translate }}</mat-option></mat-select
       ></mat-form-field
     >
     <mat-form-field
@@ -77,15 +80,23 @@
             <b>{{ t.description || t.categoryId?.name || ('tx.typeTransfer' | translate) }}</b>
             <div class="meta muted">
               @if (t.type === 'transfer') {
-                {{ t.accountId?.name ?? '💳' }} → {{ t.toAccountId?.name }}
+                {{ t.accountId?.name ?? '💳' }} →
+                {{ t.toAccountId?.name ?? (t.debtId ? '💳 ' + t.debtId.name : '') }}
               } @else {
-                {{ t.categoryId?.icon }} {{ t.categoryId?.name }} · {{ t.accountId?.name ?? '💳' }}
+                {{ t.categoryId?.icon }} {{ t.categoryId?.name }} ·
+                {{ t.cardId ? '💳 ' + t.cardId.name : (t.accountId?.name ?? '💳') }}
               }
               @if (t.pocketId) {
                 <span class="chip pk">{{ t.pocketId.icon || '👛' }} {{ t.pocketId.name }}</span>
               }
               @if (t.kind && t.kind !== 'daily') {
                 <span class="chip">{{ 'kind.' + t.kind | translate }}</span>
+              }
+              @if (t.installments && t.installments > 1) {
+                <span class="chip">{{
+                  (t.installmentInterest ? 'tx.installmentsChip' : 'tx.installmentsChipFree')
+                    | translate: { n: t.installments }
+                }}</span>
               }
               @for (tag of t.tags; track tag) {
                 <span class="chip">#{{ tag }}</span>

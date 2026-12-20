@@ -219,4 +219,72 @@
       </div>
     }
   </div>
+
+  @if (cards().length) {
+    <section class="cards-section">
+      <div class="sec-head">
+        <h2><mat-icon>credit_card</mat-icon> {{ 'acc.cardsTitle' | translate }}</h2>
+        <p class="muted small">{{ 'acc.cardsHint' | translate }}</p>
+      </div>
+      <div class="grid cols-2">
+        @for (c of cards(); track c._id) {
+          <article class="card acc tc">
+            <header>
+              <span class="ico tc-ico"><mat-icon>credit_card</mat-icon></span>
+              <div class="t">
+                <b>{{ c.name }}</b
+                ><span class="muted"
+                  >{{ c.creditor }}
+                  @if (c.reference) {
+                    · {{ c.reference }}
+                  }
+                </span>
+              </div>
+              @if (upToDate(c)) {
+                <span class="chip ok">{{ 'debt.upToDateChip' | translate }}</span>
+              }
+              <a
+                matIconButton
+                [routerLink]="['/deudas', c._id]"
+                [attr.aria-label]="'debt.viewDetail' | translate"
+                [title]="'debt.viewDetail' | translate"
+                ><mat-icon>visibility</mat-icon></a
+              >
+            </header>
+            <div class="avail">
+              <span class="muted">{{ 'acc.cardOwed' | translate }}</span
+              ><strong class="bal num" [class.expense]="c.currentBalance > 0">{{
+                c.currentBalance | money
+              }}</strong>
+            </div>
+            @if (c.creditLimit != null) {
+              <div class="progress-track used" [class.full]="c.availableCredit! <= 0">
+                <span [style.width.%]="usedPct(c)"></span>
+              </div>
+              <span class="muted small num"
+                ><b [class.expense]="c.availableCredit! <= 0">{{
+                  'tx.creditAvailable' | translate: { amount: (c.availableCredit! | money) }
+                }}</b>
+                · {{ 'debt.creditLimit' | translate }} {{ c.creditLimit | money }}</span
+              >
+            }
+            <div class="tc-foot">
+              <span class="muted small">
+                @if (payFrom(c); as from) {
+                  {{ 'acc.cardPaidFrom' | translate: { from: from } }}
+                } @else {
+                  {{ 'acc.cardNoPayFrom' | translate }}
+                }
+              </span>
+              @if (c.currentBalance > 0) {
+                <button matButton="tonal" (click)="payCard(c)">
+                  <mat-icon>payments</mat-icon> {{ 'debt.pay' | translate }}
+                </button>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
 </div>

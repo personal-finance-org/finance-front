@@ -1,7 +1,13 @@
 <div class="page">
-  <a routerLink="/deudas" class="back muted"
-    ><mat-icon>arrow_back</mat-icon> {{ 'nav.debts' | translate }}</a
-  >
+  @if (debt()?.parentId; as pid) {
+    <a [routerLink]="['/deudas', pid]" class="back muted"
+      ><mat-icon>arrow_back</mat-icon> {{ 'line.backToLine' | translate }}</a
+    >
+  } @else {
+    <a routerLink="/deudas" class="back muted"
+      ><mat-icon>arrow_back</mat-icon> {{ 'nav.debts' | translate }}</a
+    >
+  }
 
   @if (debt(); as d) {
     <section class="hero">
@@ -30,25 +36,105 @@
           d.currentBalance | money
         }}</strong>
       </div>
-      <div class="bar"><span [style.width.%]="d.progressPercent"></span></div>
-      <div class="foot">
-        <span
-          >{{ 'debt.paidPct' | translate: { pct: d.progressPercent } }} ·
-          {{ d.paidAmount | money }}</span
-        ><span>{{ 'debt.originalLabel' | translate }} {{ d.originalAmount | money }}</span>
-      </div>
+      @if (d.creditLimit != null) {
+        <!-- Tarjeta con cupo: la barra es el cupo usado -->
+        <div class="bar used"><span [style.width.%]="usedPct(d)"></span></div>
+        <div class="foot">
+          <span
+            ><b>{{ 'tx.creditAvailable' | translate: { amount: (d.availableCredit! | money) } }}</b></span
+          ><span>{{ 'debt.creditLimit' | translate }} {{ d.creditLimit | money }}</span>
+        </div>
+      } @else {
+        <div class="bar"><span [style.width.%]="d.progressPercent"></span></div>
+        <div class="foot">
+          <span
+            >{{ 'debt.paidPct' | translate: { pct: d.progressPercent } }} ·
+            {{ d.paidAmount | money }}</span
+          ><span>{{ 'debt.originalLabel' | translate }} {{ d.originalAmount | money }}</span>
+        </div>
+      }
     </section>
 
-    @if (d.status === 'active') {
+    @if (d.type === 'credit_line') {
       <div class="actions">
-        <button matButton="filled" (click)="payMin(d)">
-          <mat-icon>payments</mat-icon> {{ 'debt.pay' | translate }}
+        @if (d.currentBalance > 0) {
+          <button matButton="filled" (click)="payLine(d)">
+            <mat-icon>payments</mat-icon> {{ 'line.pay' | translate }}
+          </button>
+        }
+        <button matButton="tonal" (click)="draw(d)">
+          <mat-icon>add</mat-icon> {{ 'line.newDraw' | translate }}
         </button>
-        <button matButton="tonal" (click)="pay(d)">
-          <mat-icon>add_card</mat-icon> {{ 'debt.addPayments' | translate }}
-        </button>
+      </div>
+      <section class="card">
+        <h2><mat-icon>list_alt</mat-icon> {{ 'line.obligations' | translate }}</h2>
+        @for (o of d.obligations ?? []; track o._id) {
+          <a class="plan-row ob-row" [routerLink]="['/deudas', o._id]">
+            <div>
+              <b>{{ o.reference || o.name }}</b>
+              <div class="muted small num">
+                {{ o.startDate | ldate: 'd MMM y' }} · {{ o.originalAmount | money }} · {{ o.interestRateAnnual }}% EA
+                @if (o.status === 'paid') {
+                  · <span class="income">{{ 'debt.paidChip' | translate }}</span>
+                }
+              </div>
+            </div>
+            <div class="right">
+              <b class="num">{{ o.currentBalance | money }}</b>
+              @if (o.status === 'active') {
+                <div class="muted small num">
+                  {{ 'line.installmentShort' | translate: { amount: (o.minimumPayment | money) } }}
+                  @if (o.monthInterest) {
+                    · {{ 'line.interestDays' | translate: { amount: (o.monthInterest | money), n: o.interestDays ?? 30 } }}
+                  }
+                </div>
+              }
+            </div>
+          </a>
+        } @empty {
+          <p class="muted">{{ 'line.noObligations' | translate }}</p>
+        }
+        @if (d.obligations?.length) {
+          <p class="muted small">
+            {{ 'line.summary' | translate: { payment: (d.paymentThisMonth | money), interest: (d.monthInterest ?? 0 | money), insurance: (d.monthInsurance ?? 0 | money) } }}
+          </p>
+        }
+      </section>
+    } @else if (d.status === 'active') {
+      @if (upToDate(d)) {
+        <div class="card done">
+          <mat-icon>verified</mat-icon> {{ 'debt.cardUpToDate' | translate }}
+        </div>
+      }
+      <div class="actions">
+        @if (d.currentBalance > 0) {
+          <button matButton="filled" (click)="payMin(d)">
+            <mat-icon>payments</mat-icon> {{ 'debt.pay' | translate }}
+          </button>
+          <button matButton="tonal" (click)="pay(d)">
+            <mat-icon>add_card</mat-icon> {{ 'debt.addPayments' | translate }}
+          </button>
+        }
         <button matButton="outlined" (click)="charge(d)">
           <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
+        </button>
+        @if (upToDate(d)) {
+          <button matButton (click)="setClosed(d, true)">
+            <mat-icon>credit_card_off</mat-icon> {{ 'debt.closeCard' | translate }}
+          </button>
+        }
+      </div>
+    } @else if (d.status === 'closed') {
+      <div class="card done closed">
+        <mat-icon>credit_card_off</mat-icon>
+        <span
+          >{{ 'debt.cardClosedOn' | translate }}
+          @if (d.closedAt) {
+            {{ d.closedAt | ldate: 'd MMM y' }}
+          }</span
+        >
+        <button matButton (click)="setClosed(d, false)">
+          <mat-icon>credit_card</mat-icon> {{ 'debt.reopenCard' | translate }}
         </button>
       </div>
     } @else {
@@ -65,10 +151,22 @@
 
     <div class="grid cols-4">
       <div class="card k">
-        <span class="muted">{{ 'debt.minimumPayment' | translate }}</span><b class="num">{{
-          d.minimumPayment ? (d.minimumPayment | money) : '—'
-        }}</b>
-        @if (d.minimumPayment && d.status === 'active') {
+        @if (d.type === 'credit_card') {
+          <span class="muted">{{ 'debt.monthPayment' | translate }}</span><b class="num">{{
+            d.paymentThisMonth ? (d.paymentThisMonth | money) : '—'
+          }}</b>
+          @if (d.monthInterest) {
+            <span class="muted small num">{{
+              'debt.monthBreakdown'
+                | translate: { capital: (d.monthCapital! | money), interest: (d.monthInterest | money) }
+            }}</span>
+          }
+        } @else {
+          <span class="muted">{{ 'debt.minimumPayment' | translate }}</span><b class="num">{{
+            d.minimumPayment ? (d.minimumPayment | money) : '—'
+          }}</b>
+        }
+        @if (d.paymentThisMonth && d.status === 'active') {
           <span
             class="chip"
             [class.ok]="d.minimumPaidThisMonth"
@@ -97,7 +195,7 @@
           }}</span>
         }
       </div>
-      <div class="card k">
+      <div class="card k" [hidden]="d.type === 'credit_line'">
         <span class="muted">{{ 'debt.interestAnnual' | translate }}</span><b
           >{{ d.interestRateAnnual }}%</b
         >
@@ -110,6 +208,148 @@
         }
       </div>
     </div>
+
+    @if (d.type === 'credit_card' && d.status === 'active' && d.statement; as st) {
+      <section class="card statement">
+        <h2><mat-icon>receipt_long</mat-icon> {{ 'debt.statementTitle' | translate }}</h2>
+        <p class="muted small">
+          {{ 'debt.statementClosed' | translate: { date: (st.closedOn | ldate: 'd MMM') } }}
+          @if (st.dueOn) {
+            · {{ 'debt.statementDue' | translate: { date: (st.dueOn | ldate: 'd MMM') } }}
+          }
+          @if (!d.statementDay) {
+            · {{ 'debt.noStatementDay' | translate }}
+          }
+        </p>
+        <div class="st-grid">
+          <div>
+            <span class="muted">{{ 'debt.minimumStatement' | translate }}</span>
+            <b class="num">{{ d.paymentThisMonth | money }}</b>
+          </div>
+          <div>
+            <span class="muted">{{ 'debt.totalStatement' | translate }}</span>
+            <b class="num">{{ st.total | money }}</b>
+          </div>
+        </div>
+        @if (d.monthInterest) {
+          <div class="interest-tip">
+            <span>{{ 'debt.interestEstimate' | translate: { amount: (d.monthInterest | money) } }}</span>
+            <button matButton="tonal" (click)="interest(d)">
+              <mat-icon>percent</mat-icon> {{ 'debt.registerInterest' | translate }}
+            </button>
+          </div>
+        } @else if (d.registeredInterest) {
+          <p class="muted small">{{ 'debt.interestRegistered' | translate: { amount: (d.registeredInterest | money) } }}</p>
+        } @else if (d.currentBalance > 0) {
+          <button matButton class="self-start" (click)="interest(d)">
+            <mat-icon>percent</mat-icon> {{ 'debt.registerInterest' | translate }}
+          </button>
+        }
+        @if (d.handlingFee) {
+          <p class="muted small">
+            {{ 'debt.handlingFeeLine' | translate: { amount: (d.handlingFee | money), date: (st.nextClosesOn | ldate: 'd MMM') } }}
+          </p>
+        }
+        @if (st.openPurchases > 0) {
+          <p class="muted small">
+            {{
+              'debt.nextStatement'
+                | translate: { date: (st.nextClosesOn | ldate: 'd MMM'), amount: (st.openPurchases | money) }
+            }}
+          </p>
+        }
+      </section>
+    }
+
+    @if (plan(); as p) {
+      <section class="card">
+        <h2><mat-icon>table_chart</mat-icon> {{ 'debt.amortizationTitle' | translate }}</h2>
+        @if (p.neverPaid) {
+          <p class="warn-text">{{ 'debt.neverPaid' | translate }}</p>
+        } @else {
+          @if (d.insuranceMonthly) {
+            <p class="muted small">
+              {{ 'debt.amortizationInsurance' | translate: { amount: (d.insuranceMonthly | money) } }}
+            </p>
+          }
+          <p class="muted small">
+            {{
+              'debt.amortizationSummary'
+                | translate
+                  : { months: p.months, interest: (p.totalInterest | money), total: (p.totalPaid | money) }
+            }}
+          </p>
+          <div class="amort">
+            <div class="amort-row head muted small">
+              <span>#</span><span>{{ 'debt.colPayment' | translate }}</span
+              ><span>{{ 'debt.colInterest' | translate }}</span><span>{{ 'debt.colCapital' | translate }}</span
+              ><span>{{ 'debt.colBalance' | translate }}</span>
+            </div>
+            @for (r of showAllRows() ? p.rows : p.rows.slice(0, 6); track r.month) {
+              <div class="amort-row num small">
+                <span>{{ r.month }}</span><span>{{ r.payment | money }}</span
+                ><span class="expense">{{ r.interest | money }}</span><span>{{ r.capital | money }}</span
+                ><span>{{ r.balance | money }}</span>
+              </div>
+            }
+          </div>
+          @if (p.rows.length > 6) {
+            <button matButton class="self-start" (click)="showAllRows.set(!showAllRows())">
+              {{ (showAllRows() ? 'debt.showLess' : 'debt.showAll') | translate: { n: p.rows.length } }}
+            </button>
+          }
+          <div class="sim">
+            <mat-form-field>
+              <mat-label>{{ 'debt.extraPayment' | translate }}</mat-label>
+              <span matTextPrefix>$&nbsp;</span
+              ><input matInput appMoney [ngModel]="extra()" (ngModelChange)="extra.set($event)" />
+            </mat-form-field>
+            @if (savings(); as s) {
+              <p class="income">
+                {{
+                  'debt.extraSavings'
+                    | translate: { interest: (s.interestSaved! | money), months: s.monthsSaved }
+                }}
+              </p>
+            } @else {
+              <p class="muted small">{{ 'debt.extraHint' | translate }}</p>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (d.installmentPlans?.length) {
+      <section class="card">
+        <h2><mat-icon>calendar_month</mat-icon> {{ 'debt.installmentPlans' | translate }}</h2>
+        @for (p of d.installmentPlans; track p.transactionId) {
+          <div class="plan-row">
+            <div>
+              <b>{{ p.description || ('debt.purchase' | translate) }}</b>
+              <div class="muted small num">
+                {{ p.date | ldate: 'd MMM y' }} · {{ p.amount | money }} ·
+                @if (p.withInterest) {
+                  {{ p.rateEA }}% EA
+                } @else {
+                  {{ 'debt.noInterest' | translate }}
+                }
+              </div>
+            </div>
+            <div class="right">
+              <b class="num">{{ p.installment | money }}</b>
+              <div class="muted small num">
+                {{
+                  (p.dueThisMonth ? 'debt.installmentOf' : 'debt.firstInstallmentNext')
+                    | translate: { current: p.current, total: p.installments }
+                }}
+                · {{ 'debt.remainingCapital' | translate: { amount: (p.remaining | money) } }}
+              </div>
+            </div>
+          </div>
+        }
+        <p class="muted small">{{ 'debt.installmentPlansNote' | translate }}</p>
+      </section>
+    }
 
     <section class="card">
       <h2><mat-icon>history</mat-icon> {{ 'debt.history' | translate }}</h2>
@@ -148,6 +388,12 @@
                 · {{ 'debt.fromAccount' | translate: { name: p.accountId.name } }}
               } @else {
                 · {{ 'debt.noAccount' | translate }}
+              }
+              @if (p.interestPortion) {
+                · {{ 'debt.includesInterest' | translate: { amount: (p.interestPortion | money) } }}
+              }
+              @if (p.insurancePortion) {
+                · {{ 'debt.includesInsurance' | translate: { amount: (p.insurancePortion | money) } }}
               }
               @if (p.note) {
                 · {{ p.note }}

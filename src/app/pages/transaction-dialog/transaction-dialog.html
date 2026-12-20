@@ -5,7 +5,6 @@
       formControlName="type"
       class="full toggle"
       [hideSingleSelectionIndicator]="true"
-      [disabled]="editing"
       [attr.aria-label]="'tx.type' | translate"
     >
       <mat-button-toggle value="expense">{{ 'tx.typeExpense' | translate }}</mat-button-toggle>
@@ -23,6 +22,7 @@
       [class.full]="type() !== 'transfer'"
       formControlName="source"
       [accounts]="accounts()"
+      [cards]="type() === 'expense' ? cards() : []"
       [label]="
         (type() === 'income'
           ? 'tx.entersTo'
@@ -36,14 +36,76 @@
       [hint]="
         blockReason()
           ? (blockReason()! | translate)
-          : available() === null
-            ? ''
-            : ('tx.available' | translate) + ': ' + (available()! | money)
+          : selectedCard()
+            ? available() === null
+              ? ('tx.cardNoLimit' | translate)
+              : ('tx.creditAvailable' | translate: { amount: (available()! | money) })
+            : available() === null
+              ? ''
+              : ('tx.available' | translate) + ': ' + (available()! | money)
       "
       [hintBad]="!!blockReason()"
     />
 
-    @if (type() === 'transfer') {
+    @if (showInstallments()) {
+      <mat-form-field>
+        <mat-label>{{ 'tx.installments' | translate }}</mat-label>
+        <input matInput type="number" min="1" [max]="maxInstallments" formControlName="installments" />
+        <mat-hint>{{ (installmentsN() > 1 ? 'tx.installmentsHint' : 'tx.installmentsOne') | translate }}</mat-hint>
+      </mat-form-field>
+      @if (installmentsN() > 1) {
+        <mat-slide-toggle class="toggle-cell" formControlName="installmentInterest">{{
+          'tx.withInterest' | translate
+        }}</mat-slide-toggle>
+      }
+      @if (withInterest()) {
+        <mat-form-field class="full">
+          <mat-label>{{ 'tx.rateEA' | translate }}</mat-label>
+          <input
+            matInput
+            type="number"
+            step="any"
+            min="0"
+            formControlName="installmentRateEA"
+            [placeholder]="(selectedCard()?.interestRateAnnual ?? 0) + ''"
+          /><span matTextSuffix>%</span>
+          <mat-hint>{{
+            'tx.cardRateHint' | translate: { rate: selectedCard()?.interestRateAnnual ?? 0 }
+          }}</mat-hint>
+        </mat-form-field>
+      }
+      @if (plan(); as p) {
+        <div class="full plan-preview">
+          @if (!withInterest()) {
+            <b>{{ 'tx.planNoInterest' | translate: { n: p.installments, amount: (p.firstInstallment | money) } }}</b>
+          } @else if (rateEA() <= 0) {
+            <b class="warn-text">{{ 'tx.planNoRate' | translate }}</b>
+          } @else {
+            <b>{{
+              'tx.planWithInterest'
+                | translate
+                  : {
+                      n: p.installments,
+                      first: (p.firstInstallment | money),
+                      last: (p.lastInstallment | money),
+                    }
+            }}</b>
+            <span>{{
+              'tx.planCost'
+                | translate: { interest: (p.totalInterest | money), total: (p.total | money) }
+            }}</span>
+          }
+          <span class="muted">{{ 'tx.planNote' | translate }}</span>
+        </div>
+      }
+    }
+
+    @if (paidCard !== null) {
+      <mat-form-field>
+        <mat-label>{{ 'tx.goesTo' | translate }}</mat-label>
+        <input matInput [value]="'💳 ' + paidCard" disabled />
+      </mat-form-field>
+    } @else if (type() === 'transfer') {
       <mat-form-field>
         <mat-label>{{ 'tx.goesTo' | translate }}</mat-label>
         <mat-select formControlName="toAccountId">

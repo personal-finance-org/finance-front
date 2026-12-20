@@ -24,7 +24,32 @@
         }
       </mat-select></mat-form-field
     >
-    @if (!data) {
+    @if (isCard()) {
+      <mat-form-field [class.full]="!!data"
+        ><mat-label>{{ 'debt.creditLimit' | translate }}</mat-label
+        ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="creditLimit" />
+        <mat-hint>{{ 'debt.creditLimitHint' | translate }}</mat-hint></mat-form-field
+      >
+      @if (!data) {
+        <mat-form-field
+          ><mat-label>{{ 'debt.oweToday' | translate }}</mat-label
+          ><span matTextPrefix>$&nbsp;</span
+          ><input matInput appMoney formControlName="currentBalance" />
+          <mat-hint>{{ 'debt.cardOweHint' | translate }}</mat-hint></mat-form-field
+        >
+      }
+    } @else if (isLine()) {
+      <mat-form-field
+        ><mat-label>{{ 'line.limit' | translate }}</mat-label
+        ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="creditLimit"
+      /></mat-form-field>
+      <mat-form-field
+        ><mat-label>{{ 'line.insuranceRate' | translate }}</mat-label
+        ><input matInput type="number" step="any" min="0" formControlName="insuranceRate" /><span matTextSuffix>%</span>
+        <mat-hint>{{ 'line.insuranceRateDefaultHint' | translate }}</mat-hint></mat-form-field
+      >
+      <p class="full muted line-help">{{ 'line.createHelp' | translate }}</p>
+    } @else if (!data) {
       <mat-form-field
         ><mat-label>{{ 'debt.original' | translate }}</mat-label
         ><span matTextPrefix>$&nbsp;</span
@@ -37,23 +62,87 @@
         <mat-hint>{{ 'debt.emptyHint' | translate }}</mat-hint></mat-form-field
       >
     }
-    <mat-form-field
-      ><mat-label>{{ 'debt.minimumPayment' | translate }}</mat-label
-      ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="minimumPayment"
-    /></mat-form-field>
+    @if (!isCard() && !isLine()) {
+      <mat-form-field
+        ><mat-label>{{ 'debt.interest' | translate }}</mat-label
+        ><input matInput type="number" step="any" min="0" formControlName="interestRateAnnual" /><span
+          matTextSuffix
+          >%</span
+        ></mat-form-field
+      >
+      <mat-form-field
+        ><mat-label>{{ (data ? 'debt.termLeft' : 'debt.term') | translate }}</mat-label
+        ><input matInput type="number" min="1" max="600" formControlName="termMonths" /><span matTextSuffix>{{
+          'debt.monthsSuffix' | translate
+        }}</span></mat-form-field
+      >
+      <mat-form-field class="full"
+        ><mat-label>{{ 'debt.insuranceMonthly' | translate }}</mat-label
+        ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="insuranceMonthly" /><mat-hint>{{
+          'debt.insuranceMonthlyHint' | translate
+        }}</mat-hint></mat-form-field
+      >
+      <mat-form-field class="full"
+        ><mat-label>{{ 'line.insuranceRate' | translate }}</mat-label
+        ><input matInput type="number" step="any" min="0" formControlName="insuranceRate" /><span matTextSuffix>%</span>
+        <mat-hint>{{ 'line.insuranceRateHint' | translate }}</mat-hint></mat-form-field
+      >
+    }
+    @if (!isLine()) {
+    <mat-form-field [class.full]="!isCard()"
+      ><mat-label>{{ (isCard() ? 'debt.minimumPayment' : 'debt.installment') | translate }}</mat-label
+      ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="minimumPayment" />
+      @if (suggestedPayment(); as pay) {
+        <mat-hint>
+          @if (!manualPayment() || form.controls.minimumPayment.value === pay) {
+            {{ (data ? 'debt.installmentCalculatedEdit' : 'debt.installmentCalculated') | translate }}
+          } @else {
+            {{ 'debt.installmentSuggested' | translate: { amount: (pay | money) } }}
+            <button type="button" class="link" (click)="useSuggested()">{{ 'debt.useCalculated' | translate }}</button>
+          }
+        </mat-hint>
+      } @else if (!isCard()) {
+        <mat-hint>{{ 'debt.installmentHowTo' | translate }}</mat-hint>
+      }
+    </mat-form-field>
+    }
+    @if (isCard()) {
+      <mat-form-field
+        ><mat-label>{{ 'debt.statementDay' | translate }}</mat-label
+        ><input matInput type="number" min="1" max="31" formControlName="statementDay" /><mat-hint>{{
+          'debt.statementDayHint' | translate
+        }}</mat-hint></mat-form-field
+      >
+      <mat-form-field
+        ><mat-label>{{ 'debt.handlingFee' | translate }}</mat-label
+        ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="handlingFee" /><mat-hint>{{
+          'debt.handlingFeeHint' | translate
+        }}</mat-hint></mat-form-field
+      >
+    }
     <mat-form-field
       ><mat-label>{{ 'debt.dueDay' | translate }}</mat-label
       ><input matInput type="number" min="1" max="31" formControlName="paymentDueDay" /><mat-hint>{{
         'debt.dueDayHint' | translate
       }}</mat-hint></mat-form-field
     >
-    <mat-form-field class="full"
-      ><mat-label>{{ 'debt.interest' | translate }}</mat-label
-      ><input matInput type="number" step="any" min="0" formControlName="interestRateAnnual" /><span
-        matTextSuffix
-        >%</span
-      ></mat-form-field
-    >
+    @if (isCard()) {
+      <mat-form-field class="full"
+        ><mat-label>{{ 'debt.interest' | translate }}</mat-label
+        ><input matInput type="number" step="any" min="0" formControlName="interestRateAnnual" /><span
+          matTextSuffix
+          >%</span
+        ></mat-form-field
+      >
+    }
+    <app-source-field
+      class="full"
+      formControlName="paySource"
+      [accounts]="accounts()"
+      [label]="'debt.payFromDefault' | translate"
+      [noneLabel]="'debt.noPayFromDefault' | translate"
+      [hint]="'debt.payFromDefaultHint' | translate"
+    />
     <mat-form-field class="full"
       ><mat-label>{{ 'tx.notes' | translate }}</mat-label
       ><input matInput formControlName="notes"

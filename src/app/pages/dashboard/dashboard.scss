@@ -121,6 +121,11 @@
   top: 16px;
   opacity: 0.55;
 }
+.pay {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
 .row {
   display: flex;
   justify-content: space-between;

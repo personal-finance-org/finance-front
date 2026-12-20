@@ -1,0 +1,15 @@
+// "Usar esa": botón con aspecto de enlace dentro de la ayuda de la cuota
+.link {
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: var(--mat-sys-primary);
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.line-help {
+  margin: 0;
+  font-size: 13px;
+}

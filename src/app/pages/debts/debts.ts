@@ -10,10 +10,12 @@ import { DEBT_ICONS } from '../../core/utils/constants';
 import { LocalDatePipe } from '../../core/pipes/local-date.pipe';
 import { MoneyPipe } from '../../core/pipes/money.pipe';
 import { Debt, DebtsResponse } from '../../core/models/models';
+import { creditUsedPct, cardUpToDate } from '../../core/utils/credit';
 import { Refresh } from '../../core/services/refresh';
 import { ChargeDialog } from '../charge-dialog/charge-dialog';
 import { DebtDialog } from '../debt-dialog/debt-dialog';
 import { openPay } from '../payment-dialog/payment-dialog';
+import { LinePaymentDialog } from '../line-payment-dialog/line-payment-dialog';
 
 @Component({
   selector: 'app-debts',
@@ -26,8 +28,10 @@ export class DebtsPage {
   private readonly dialog = inject(MatDialog);
   private readonly refresh = inject(Refresh);
   protected readonly icons = DEBT_ICONS;
+  protected readonly usedPct = creditUsedPct;
   protected readonly data = signal<DebtsResponse | null>(null);
   protected readonly status = signal('active');
+  protected readonly upToDate = cardUpToDate;
 
   constructor() { effect(() => { this.refresh.version(); untracked(() => this.load()); }); }
 
@@ -42,7 +46,9 @@ export class DebtsPage {
   protected pay(e: Event, d: Debt) {
     e.preventDefault();
     e.stopPropagation();
-    openPay(this.dialog, d).subscribe((ok) => ok && this.refresh.bump());
+    // un cupo rotativo se paga por obligación (capital, intereses y seguro de cada una)
+    const done = d.type === 'credit_line' ? this.dialog.open(LinePaymentDialog, { data: d, maxWidth: '760px', width: '95vw' }).afterClosed() : openPay(this.dialog, d);
+    done.subscribe((ok) => ok && this.refresh.bump());
   }
   protected open() { this.dialog.open(DebtDialog).afterClosed().subscribe((ok) => ok && this.refresh.bump()); }
 }

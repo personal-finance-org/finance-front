@@ -9,8 +9,9 @@ import { TranslatePipe } from '@ngx-translate/core';
 import { Api } from '../../core/services/api';
 import { dateToIso, toDateInput, todayStr } from '../../core/utils/date';
 import { FREQUENCIES } from '../../core/utils/constants';
-import { Account, Category, Frequency, Recurring } from '../../core/models/models';
-import { accountSource, parseSource, pocketSource } from '../../core/utils/source';
+import { Account, Category, Debt, Frequency, Recurring } from '../../core/models/models';
+import { accountSource, recurringSource, sourceBody } from '../../core/utils/source';
+import { usableCards } from '../../core/utils/credit';
 import { Notify } from '../../core/services/notify';
 import { DateField } from '../../shared/date-field/date-field';
 import { MoneyInput } from '../../shared/money-input/money-input';
@@ -30,20 +31,22 @@ export class RecurringDialog {
   protected readonly freqs = FREQUENCIES;
   protected readonly accounts = signal<Account[]>([]);
   protected readonly categories = signal<Category[]>([]);
+  protected readonly cards = signal<Debt[]>([]);
   protected readonly form = this.fb.group({
     name: [this.data?.name ?? '', Validators.required],
     amount: [this.data?.amount ?? (null as number | null), [Validators.required, Validators.min(0.01)]],
     frequency: [(this.data?.frequency ?? 'monthly') as Frequency],
     nextDueDate: [this.data ? toDateInput(this.data.nextDueDate) : todayStr(), Validators.required],
     reminderDaysBefore: [this.data?.reminderDaysBefore ?? 3],
-    source: [this.data ? (this.data.pocketId ? pocketSource(this.data.pocketId._id) : accountSource(this.data.accountId._id)) : '', Validators.required],
+    source: [this.data ? recurringSource(this.data) : '', Validators.required],
     categoryId: [this.data?.categoryId._id ?? '', Validators.required],
     notes: [this.data?.notes ?? ''],
   });
 
   constructor() {
-    Promise.all([this.api.accounts(), this.api.categories('expense')]).then(([a, c]) => {
+    Promise.all([this.api.accounts(), this.api.categories('expense'), this.api.debts()]).then(([a, c, d]) => {
       this.accounts.set(a.accounts); this.categories.set(c);
+      this.cards.set(usableCards(d.items));
       if (!this.data && a.accounts[0]) this.form.patchValue({ source: accountSource(a.accounts[0]._id) });
     });
   }
@@ -51,11 +54,12 @@ export class RecurringDialog {
   protected async save() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const v = this.form.getRawValue();
-    const src = parseSource(v.source, this.accounts());
+    const src = sourceBody(v.source, this.accounts());
     if (!src) return;
     const { source: _s, ...rest } = v;
-    // pocketId: null quita el bolsillo habitual (al editar)
-    const body = { ...rest, accountId: src.accountId, pocketId: src.pocketId ?? null, amount: Number(v.amount), nextDueDate: dateToIso(v.nextDueDate), reminderDaysBefore: Number(v.reminderDaysBefore), notes: v.notes || undefined };
+    // Al editar, null quita lo que no aplica: con tarjeta no hay cuenta ni bolsillo; con cuenta, no hay tarjeta.
+    const origin = src.cardId ? { cardId: src.cardId, pocketId: null } : { accountId: src.accountId, pocketId: src.pocketId ?? null, cardId: null };
+    const body = { ...rest, ...origin, amount: Number(v.amount), nextDueDate: dateToIso(v.nextDueDate), reminderDaysBefore: Number(v.reminderDaysBefore), notes: v.notes || undefined };
     const ok = await this.notify.attempt(() => (this.data ? this.api.updateRecurring(this.data._id, body) : this.api.createRecurring(body)),
       this.data ? 'rec.updated' : 'rec.created');
     if (ok) this.ref.close(true);
