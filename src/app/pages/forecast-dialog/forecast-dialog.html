@@ -14,10 +14,16 @@
         formControlName="name"
         [placeholder]="(form.controls.type.value === 'income' ? 'fc.namePlaceholderIncome' : 'fc.namePlaceholder') | translate"
     /></mat-form-field>
-    <mat-form-field
+    @if (linked) {
+      <mat-checkbox class="full" formControlName="manual">{{ 'fc.manualToggle' | translate }}</mat-checkbox>
+    }
+    <mat-form-field [class.full]="linked"
       ><mat-label>{{ 'fc.amount' | translate }}</mat-label
-      ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="amount"
-    /></mat-form-field>
+      ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="amount" />
+      @if (linked) {
+        <mat-hint>{{ (manual() ? 'fc.manualHint' : 'fc.liveHint') | translate }}</mat-hint>
+      }
+    </mat-form-field>
     <mat-form-field
       ><mat-label>{{ 'fc.repeat' | translate }}</mat-label>
       <mat-select formControlName="repeat">

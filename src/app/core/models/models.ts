@@ -145,14 +145,21 @@ export type ForecastSource = 'recurring' | 'debt' | 'budget' | 'category';
 export interface ForecastPayment { _id: string; date: string; amount: number; description?: string; recurringId?: string }
 export type ForecastStatus = 'pending' | 'partial' | 'done' | 'untracked';
 export interface ForecastItem {
+  /** Esperado del mes: el del origen si es vivo; el guardado si es manual o no tiene origen. */
   _id: string; type: 'income' | 'expense'; name: string; amount: number; notes?: string;
+  /** Lo que tiene guardado el concepto (el valor de los manuales). */
+  savedAmount: number;
+  /** Con origen y sin valor manual: el esperado de cada mes sale del origen. */
+  live: boolean;
+  /** Con origen y con el valor fijado por el usuario. */
+  manual: boolean;
   categoryId?: string; category: Ref | null;
   /** "YYYY-MM" si es solo de un mes; null si es fija (todos los meses). */
   month: string | null; startMonth: string; fixed: boolean;
   source?: ForecastSource; sourceId?: string;
   /** Lo real del mes (null = no se puede medir: sin categoría ni origen). */
   actual: number | null; remaining: number; status: ForecastStatus;
-  /** Si el origen (mínimo, presupuesto, gasto frecuente) cambió de valor: el valor nuevo. */
+  /** Solo manuales con origen: lo que diría el origen este mes, si es distinto del valor fijado. */
   sourceAmount: number | null;
   /** Pagos del mes que suman a `actual`. */
   payments: ForecastPayment[];

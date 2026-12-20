@@ -3,6 +3,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatCheckbox } from '@angular/material/checkbox';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
 import { MatFormField, MatHint, MatLabel, MatPrefix } from '@angular/material/form-field';
 import { MatInput } from '@angular/material/input';
@@ -26,7 +27,7 @@ export interface ForecastDialogData {
 
 @Component({
   selector: 'app-forecast-dialog',
-  imports: [MoneyInput, ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatButtonToggleGroup, MatButtonToggle, MatFormField, MatLabel, MatHint, MatPrefix, MatInput, MatSelect, MatOption, TranslatePipe],
+  imports: [MoneyInput, ReactiveFormsModule, MatCheckbox, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatButtonToggleGroup, MatButtonToggle, MatFormField, MatLabel, MatHint, MatPrefix, MatInput, MatSelect, MatOption, TranslatePipe],
   templateUrl: './forecast-dialog.html',
 })
 export class ForecastDialog {
@@ -47,27 +48,44 @@ export class ForecastDialog {
     categoryId: [this.item?.category?._id ?? this.sug?.categoryId ?? this.pre?.categoryId ?? ''],
     repeat: [(this.item ? (this.item.fixed ? 'fixed' : 'once') : 'fixed') as 'fixed' | 'once'],
     notes: [this.item?.notes ?? ''],
+    /** Solo con origen: el valor lo fija el usuario en vez de salir del origen cada mes. */
+    manual: [this.item?.manual ?? false],
   });
   private readonly type = toSignal(this.form.controls.type.valueChanges, { initialValue: this.form.controls.type.value });
   protected readonly typeCategories = computed(() => this.categories().filter((c) => c.type === this.type()));
   /** Los conceptos que vienen de una sugerencia se miden contra su origen: la categoría es solo informativa. */
   protected readonly linked = !!(this.item?.source ?? this.sug);
+  /** Lo que dice el origen este mes (el valor de un concepto vivo). */
+  private readonly liveValue = this.item ? (this.item.live ? this.item.amount : (this.item.sourceAmount ?? this.item.amount)) : this.sug?.amount;
+  protected readonly manual = toSignal(this.form.controls.manual.valueChanges, { initialValue: this.form.controls.manual.value });
 
   constructor() {
     this.api.categories().then((c) => this.categories.set(c));
     this.form.controls.type.valueChanges.subscribe(() => this.form.patchValue({ categoryId: '' }));
+    // con origen y sin valor manual, el valor sale del origen: no se edita
+    const syncAmount = (manual: boolean) => {
+      if (!this.linked) return;
+      const amount = this.form.controls.amount;
+      if (manual) amount.enable();
+      else { amount.setValue(this.liveValue ?? amount.value); amount.disable(); }
+    };
+    syncAmount(this.form.controls.manual.value);
+    this.form.controls.manual.valueChanges.subscribe(syncAmount);
   }
 
   protected async save() {
     if (this.form.invalid) { this.form.markAllAsTouched(); return; }
     const v = this.form.getRawValue();
     const once = v.repeat === 'once';
+    const live = this.linked && !v.manual;
     const body: Record<string, unknown> = {
       name: v.name.trim(),
-      amount: Number(v.amount),
       notes: v.notes || undefined,
       month: once ? (this.item?.month ?? this.data.month) : null,
     };
+    // un concepto vivo no guarda valor propio al editarlo (al crearlo se guarda el de la sugerencia)
+    if (!(live && this.item)) body['amount'] = Number(v.amount);
+    if (this.linked) body['manual'] = v.manual;
     if (this.item) {
       body['categoryId'] = v.categoryId || null;
       if (!once && !this.item.fixed) body['startMonth'] = this.item.month ?? this.data.month;
