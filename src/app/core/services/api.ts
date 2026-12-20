@@ -70,6 +70,9 @@ export class Api {
   addDebtPayment(id: string, b: object) { return this.post(`/debts/${id}/payments`, b); }
   addDebtPayments(id: string, payments: object[]) { return this.post(`/debts/${id}/payments/bulk`, { payments }); }
   addDebtCharge(id: string, b: object) { return this.post(`/debts/${id}/charges`, b); }
+  addDebtInterest(id: string, b: object) { return this.post(`/debts/${id}/interest`, b); }
+  addDraw(id: string, b: object) { return this.post(`/debts/${id}/draws`, b); }
+  payCreditLine(id: string, b: object) { return this.post(`/debts/${id}/line-payments`, b); }
   deleteDebtPayment(id: string, paymentId: string) { return this.del(`/debts/${id}/payments/${paymentId}`); }
 
   // pronóstico

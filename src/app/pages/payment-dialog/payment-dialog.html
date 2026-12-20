@@ -49,14 +49,40 @@
       }
     </div>
 
+    @if (showInterest()) {
+      <mat-form-field class="interest">
+        <mat-label
+          >{{ 'debt.interestMonth' | translate }}
+          @if (debt.interestDays !== undefined) {
+            ({{ 'line.days' | translate: { n: debt.interestDays } }})
+          }</mat-label
+        >
+        <span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="interest" />
+        <mat-hint>{{
+          isCard
+            ? ('debt.interestMonthHint' | translate)
+            : showInsurance()
+              ? ('debt.noCapitalHint' | translate)
+              : ('debt.loanInterestHint' | translate: { capital: (toCapital() | money) })
+        }}</mat-hint>
+      </mat-form-field>
+    }
+    @if (showInsurance()) {
+      <mat-form-field class="interest">
+        <mat-label>{{ 'debt.insuranceMonth' | translate }}</mat-label>
+        <span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="insurance" />
+        <mat-hint>{{ 'debt.loanInterestHint' | translate: { capital: (toCapital() | money) } }}</mat-hint>
+      </mat-form-field>
+    }
+
     <div class="quick">
-      @if (debt.minimumPayment) {
+      @if (min() > 0) {
         <button matButton="tonal" type="button" (click)="fill(min())">
-          {{ 'debt.quickMin' | translate }} ({{ min() | money }})
+          {{ (isCard ? 'debt.quickMonth' : 'debt.quickMin') | translate }} ({{ min() | money }})
         </button>
       }
-      <button matButton="tonal" type="button" (click)="fill(debt.currentBalance)">
-        {{ 'debt.payAll' | translate }}
+      <button matButton="tonal" type="button" (click)="fill(payAllAmount())">
+        {{ (isCard ? 'debt.payTotal' : 'debt.payAll') | translate }} ({{ payAllAmount() | money }})
       </button>
       <button matButton type="button" (click)="add()">
         <mat-icon>add</mat-icon> {{ 'debt.another' | translate }}

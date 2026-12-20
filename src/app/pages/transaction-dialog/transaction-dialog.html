@@ -47,6 +47,59 @@
       [hintBad]="!!blockReason()"
     />
 
+    @if (showInstallments()) {
+      <mat-form-field>
+        <mat-label>{{ 'tx.installments' | translate }}</mat-label>
+        <input matInput type="number" min="1" [max]="maxInstallments" formControlName="installments" />
+        <mat-hint>{{ (installmentsN() > 1 ? 'tx.installmentsHint' : 'tx.installmentsOne') | translate }}</mat-hint>
+      </mat-form-field>
+      @if (installmentsN() > 1) {
+        <mat-slide-toggle class="toggle-cell" formControlName="installmentInterest">{{
+          'tx.withInterest' | translate
+        }}</mat-slide-toggle>
+      }
+      @if (withInterest()) {
+        <mat-form-field class="full">
+          <mat-label>{{ 'tx.rateEA' | translate }}</mat-label>
+          <input
+            matInput
+            type="number"
+            step="any"
+            min="0"
+            formControlName="installmentRateEA"
+            [placeholder]="(selectedCard()?.interestRateAnnual ?? 0) + ''"
+          /><span matTextSuffix>%</span>
+          <mat-hint>{{
+            'tx.cardRateHint' | translate: { rate: selectedCard()?.interestRateAnnual ?? 0 }
+          }}</mat-hint>
+        </mat-form-field>
+      }
+      @if (plan(); as p) {
+        <div class="full plan-preview">
+          @if (!withInterest()) {
+            <b>{{ 'tx.planNoInterest' | translate: { n: p.installments, amount: (p.firstInstallment | money) } }}</b>
+          } @else if (rateEA() <= 0) {
+            <b class="warn-text">{{ 'tx.planNoRate' | translate }}</b>
+          } @else {
+            <b>{{
+              'tx.planWithInterest'
+                | translate
+                  : {
+                      n: p.installments,
+                      first: (p.firstInstallment | money),
+                      last: (p.lastInstallment | money),
+                    }
+            }}</b>
+            <span>{{
+              'tx.planCost'
+                | translate: { interest: (p.totalInterest | money), total: (p.total | money) }
+            }}</span>
+          }
+          <span class="muted">{{ 'tx.planNote' | translate }}</span>
+        </div>
+      }
+    }
+
     @if (paidCard !== null) {
       <mat-form-field>
         <mat-label>{{ 'tx.goesTo' | translate }}</mat-label>

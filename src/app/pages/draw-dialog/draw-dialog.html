@@ -1,0 +1,75 @@
+<h2 mat-dialog-title>{{ 'line.drawTitle' | translate: { name: line.name } }}</h2>
+<mat-dialog-content>
+  <form [formGroup]="form" class="form-grid" id="drawform" (ngSubmit)="save()">
+    <mat-button-toggle-group formControlName="mode" class="full" [hideSingleSelectionIndicator]="true">
+      <mat-button-toggle value="existing">{{ 'line.modeExisting' | translate }}</mat-button-toggle>
+      <mat-button-toggle value="new">{{ 'line.modeNew' | translate }}</mat-button-toggle>
+    </mat-button-toggle-group>
+    <p class="full muted small">{{ (isNew() ? 'line.modeNewHelp' : 'line.modeExistingHelp') | translate }}</p>
+
+    <mat-form-field
+      ><mat-label>{{ 'line.reference' | translate }}</mat-label
+      ><input matInput formControlName="reference" placeholder="38581013615"
+    /></mat-form-field>
+    <app-date-field [label]="'line.drawDate' | translate" formControlName="date" />
+
+    <mat-form-field
+      ><mat-label>{{ 'line.amount' | translate }}</mat-label
+      ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="amount" />
+      @if (isNew() && available() !== null) {
+        <mat-hint [class.bad]="exceeds()">{{
+          'line.availableHint' | translate: { amount: (available()! | money) }
+        }}</mat-hint>
+      }
+    </mat-form-field>
+    <mat-form-field
+      ><mat-label>{{ 'debt.interest' | translate }}</mat-label
+      ><input matInput type="number" step="any" min="0" formControlName="interestRateAnnual" /><span matTextSuffix
+        >%</span
+      ></mat-form-field
+    >
+
+    <mat-form-field
+      ><mat-label>{{ 'debt.term' | translate }}</mat-label
+      ><input matInput type="number" min="1" max="600" formControlName="installments" /><span matTextSuffix>{{
+        'debt.monthsSuffix' | translate
+      }}</span></mat-form-field
+    >
+    <mat-form-field
+      ><mat-label>{{ 'debt.installment' | translate }}</mat-label
+      ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="minimumPayment" />
+      <mat-hint>{{ 'line.installmentHint' | translate }}</mat-hint></mat-form-field
+    >
+
+    <mat-form-field class="full"
+      ><mat-label>{{ 'line.insuranceRate' | translate }}</mat-label
+      ><input matInput type="number" step="any" min="0" formControlName="insuranceRate" /><span matTextSuffix>%</span>
+      <mat-hint>{{ 'line.insuranceRateHint' | translate }}</mat-hint></mat-form-field
+    >
+
+    @if (isNew()) {
+      <app-source-field
+        class="full"
+        formControlName="destination"
+        [accounts]="accounts()"
+        [includePockets]="false"
+        [label]="'line.destination' | translate"
+        [noneLabel]="'line.noDestination' | translate"
+        [hint]="'line.destinationHint' | translate"
+      />
+    } @else {
+      <mat-form-field
+        ><mat-label>{{ 'debt.oweToday' | translate }}</mat-label
+        ><span matTextPrefix>$&nbsp;</span><input matInput appMoney formControlName="currentBalance" />
+        <mat-hint>{{ 'line.oweTodayHint' | translate }}</mat-hint></mat-form-field
+      >
+      <app-date-field [label]="'line.lastPayment' | translate" formControlName="lastPaymentDate" />
+    }
+  </form>
+</mat-dialog-content>
+<mat-dialog-actions align="end" class="dialog-actions">
+  <button matButton (click)="ref.close()">{{ 'common.cancel' | translate }}</button>
+  <button matButton="filled" form="drawform" [disabled]="saving() || exceeds()">
+    {{ (saving() ? 'common.saving' : 'common.save') | translate }}
+  </button>
+</mat-dialog-actions>

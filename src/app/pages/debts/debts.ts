@@ -15,6 +15,7 @@ import { Refresh } from '../../core/services/refresh';
 import { ChargeDialog } from '../charge-dialog/charge-dialog';
 import { DebtDialog } from '../debt-dialog/debt-dialog';
 import { openPay } from '../payment-dialog/payment-dialog';
+import { LinePaymentDialog } from '../line-payment-dialog/line-payment-dialog';
 
 @Component({
   selector: 'app-debts',
@@ -45,7 +46,9 @@ export class DebtsPage {
   protected pay(e: Event, d: Debt) {
     e.preventDefault();
     e.stopPropagation();
-    openPay(this.dialog, d).subscribe((ok) => ok && this.refresh.bump());
+    // un cupo rotativo se paga por obligación (capital, intereses y seguro de cada una)
+    const done = d.type === 'credit_line' ? this.dialog.open(LinePaymentDialog, { data: d, maxWidth: '760px', width: '95vw' }).afterClosed() : openPay(this.dialog, d);
+    done.subscribe((ok) => ok && this.refresh.bump());
   }
   protected open() { this.dialog.open(DebtDialog).afterClosed().subscribe((ok) => ok && this.refresh.bump()); }
 }

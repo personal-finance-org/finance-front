@@ -60,4 +60,39 @@ describe('PaymentDialog', () => {
     c.preselect([{ _id: 'a1', balance: 0, pockets: [] }]);
     expect(c.form.controls.source.value).toBe('');
   });
+
+  it('préstamo con intereses del mes: envía los intereses y muestra lo que va a capital', async () => {
+    const c = fixture.componentInstance as any;
+    c.debt.monthInterest = 200;
+    c.form.patchValue({ source: 'none', interest: 200 });
+    c.rows.at(0).patchValue({ amount: 1000 });
+    expect(c.showInterest()).toBe(true);
+    expect(c.toCapital()).toBe(800);
+    const spy = vi.spyOn(c.api, 'addDebtPayment').mockResolvedValue({});
+    await c.save();
+    expect(spy).toHaveBeenCalledWith('d1', expect.objectContaining({ amount: 1000, interest: 200 }));
+  });
+
+  it('no deja que los intereses superen el pago', async () => {
+    const c = fixture.componentInstance as any;
+    c.debt.monthInterest = 200;
+    c.form.patchValue({ source: 'none', interest: 500 });
+    c.rows.at(0).patchValue({ amount: 100 });
+    const spy = vi.spyOn(c.api, 'addDebtPayment');
+    await c.save();
+    expect(spy).not.toHaveBeenCalled();
+  });
+
+  it('crédito con seguro: envía seguro e intereses y lo demás va a capital', async () => {
+    const c = fixture.componentInstance as any;
+    c.debt.monthInterest = 200;
+    c.debt.monthInsurance = 50;
+    c.form.patchValue({ source: 'none', interest: 200, insurance: 50 });
+    c.rows.at(0).patchValue({ amount: 1050 });
+    expect(c.showInsurance()).toBe(true);
+    expect(c.toCapital()).toBe(800);
+    const spy = vi.spyOn(c.api, 'addDebtPayment').mockResolvedValue({});
+    await c.save();
+    expect(spy).toHaveBeenCalledWith('d1', expect.objectContaining({ amount: 1050, interest: 200, insurance: 50 }));
+  });
 });

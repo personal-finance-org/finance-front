@@ -103,16 +103,17 @@
           } @else {
             <span>{{ 'debt.paidPct' | translate: { pct: x.progressPercent } }}</span>
           }
-          @if (x.status === 'active' && x.minimumPayment) {
+          @if (x.status === 'active' && x.paymentThisMonth > 0) {
             <span
               class="chip"
               [class.ok]="x.minimumPaidThisMonth"
               [class.warn]="!x.minimumPaidThisMonth"
             >
               @if (x.minimumPaidThisMonth) {
-                {{ 'debt.minPaid' | translate }}
+                {{ (x.type === 'credit_card' ? 'debt.monthPaid' : 'debt.minPaid') | translate }}
               } @else {
-                {{ 'debt.minimumShort' | translate }} {{ x.minimumPayment | money }}
+                {{ (x.type === 'credit_card' ? 'debt.monthPaymentShort' : 'debt.minimumShort') | translate }}
+                {{ x.paymentThisMonth | money }}
               }
             </span>
           }
@@ -129,7 +130,7 @@
               <mat-icon>payments</mat-icon> {{ 'debt.pay' | translate }}
             </button>
           }
-          @if (x.status !== 'closed') {
+          @if (x.status !== 'closed' && x.type !== 'credit_line') {
             <button matButton="tonal" (click)="charge($event, x)">
               <mat-icon>shopping_cart</mat-icon> {{ 'debt.addCharge' | translate }}
             </button>

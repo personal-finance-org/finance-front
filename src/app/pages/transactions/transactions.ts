@@ -73,7 +73,7 @@ export class TransactionsPage {
 
   protected icon(t: Transaction) {
     if (t.cardId) return 'credit_card';
-    return t.type === 'income' ? 'south_west' : t.type === 'transfer' ? (t.debtId ? 'credit_score' : 'sync_alt') : t.kind === 'debt_payment' ? 'credit_score' : t.kind === 'recurring' ? 'event_repeat' : 'north_east';
+    return t.type === 'income' ? 'south_west' : t.type === 'transfer' ? (t.debtId ? 'credit_score' : 'sync_alt') : t.kind === 'debt_payment' ? 'credit_score' : t.kind === 'interest' ? 'percent' : t.kind === 'fee' ? 'account_balance' : t.kind === 'insurance' ? 'shield' : t.kind === 'recurring' ? 'event_repeat' : 'north_east';
   }
 
   protected async load() {

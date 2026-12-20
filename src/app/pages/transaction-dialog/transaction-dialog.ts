@@ -4,7 +4,8 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
 import { MAT_DIALOG_DATA, MatDialogActions, MatDialogContent, MatDialogRef, MatDialogTitle } from '@angular/material/dialog';
-import { MatError, MatFormField, MatLabel, MatPrefix } from '@angular/material/form-field';
+import { MatError, MatFormField, MatHint, MatLabel, MatPrefix, MatSuffix } from '@angular/material/form-field';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { MatInput } from '@angular/material/input';
 import { MatOption, MatSelect } from '@angular/material/select';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -14,6 +15,7 @@ import { MoneyPipe } from '../../core/pipes/money.pipe';
 import { Account, Category, Debt, Transaction, TxType } from '../../core/models/models';
 import { accountSource, cardIdOf, cardSource, parseSource, pocketSource } from '../../core/utils/source';
 import { usableCards } from '../../core/utils/credit';
+import { installmentSummary, MAX_INSTALLMENTS } from '../../core/utils/installments';
 import { Notify } from '../../core/services/notify';
 import { DateField } from '../../shared/date-field/date-field';
 import { MoneyInput } from '../../shared/money-input/money-input';
@@ -22,7 +24,7 @@ import { SourceField } from '../../shared/source-field/source-field';
 /** Crear o editar un movimiento. En edición solo se permiten campos que no alteran saldos. */
 @Component({
   selector: 'app-transaction-dialog',
-  imports: [DateField, MoneyInput, SourceField, ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatButtonToggleGroup, MatButtonToggle, MatFormField, MatLabel, MatError, MatPrefix, MatInput, MatSelect, MatOption, MoneyPipe, TranslatePipe],
+  imports: [DateField, MoneyInput, SourceField, ReactiveFormsModule, MatDialogTitle, MatDialogContent, MatDialogActions, MatButton, MatButtonToggleGroup, MatButtonToggle, MatFormField, MatLabel, MatError, MatHint, MatPrefix, MatSuffix, MatSlideToggle, MatInput, MatSelect, MatOption, MoneyPipe, TranslatePipe],
   templateUrl: './transaction-dialog.html',
   styleUrl: './transaction-dialog.scss',
 })
@@ -52,7 +54,12 @@ export class TransactionDialog {
     description: [this.data?.description ?? ''],
     tags: [this.data?.tags.join(', ') ?? ''],
     notes: [this.data?.notes ?? ''],
+    /** Compras con tarjeta: cuotas (1 = contado), con o sin interés y tasa EA (vacía = la de la tarjeta). */
+    installments: [this.data?.installments ?? 1, [Validators.min(1), Validators.max(MAX_INSTALLMENTS)]],
+    installmentInterest: [this.data?.installmentInterest ?? true],
+    installmentRateEA: [this.data?.installmentRateEA ?? (null as number | null)],
   });
+  protected readonly maxInstallments = MAX_INSTALLMENTS;
 
   protected readonly type = toSignal(this.form.controls.type.valueChanges, { initialValue: this.form.controls.type.value });
   private readonly source = toSignal(this.form.controls.source.valueChanges, { initialValue: this.form.controls.source.value });
@@ -90,6 +97,24 @@ export class TransactionDialog {
     if ((p || !a.allowNegative) && Number(this.amount() ?? 0) > bal) return 'tx.exceedsBalance';
     return null;
   });
+  private readonly installmentsV = toSignal(this.form.controls.installments.valueChanges, { initialValue: this.form.controls.installments.value });
+  private readonly interestV = toSignal(this.form.controls.installmentInterest.valueChanges, { initialValue: this.form.controls.installmentInterest.value });
+  private readonly rateV = toSignal(this.form.controls.installmentRateEA.valueChanges, { initialValue: this.form.controls.installmentRateEA.value });
+  /** Cuotas solo en gastos pagados con tarjeta de crédito. */
+  protected readonly showInstallments = computed(() => this.type() === 'expense' && !!this.selectedCard());
+  protected readonly installmentsN = computed(() => Math.min(MAX_INSTALLMENTS, Math.max(1, Math.round(Number(this.installmentsV()) || 1))));
+  protected readonly withInterest = computed(() => this.installmentsN() > 1 && !!this.interestV());
+  /** Tasa usada: la escrita o, si está vacía, la de la tarjeta. */
+  protected readonly rateEA = computed(() => {
+    const v = this.rateV();
+    return v !== null && v !== undefined && String(v) !== '' ? Number(v) : (this.selectedCard()?.interestRateAnnual ?? 0);
+  });
+  /** Vista previa del plan: cuánto se paga por mes y cuánto cuesta diferir. */
+  protected readonly plan = computed(() => {
+    const amount = Number(this.amount() ?? 0);
+    if (!this.showInstallments() || this.installmentsN() < 2 || amount <= 0) return null;
+    return installmentSummary({ amount, installments: this.installmentsN(), withInterest: this.withInterest(), rateEA: this.rateEA() });
+  });
   protected readonly categories = computed(() => this.allCategories().filter((c) => c.type === this.type()));
   protected readonly destinations = computed(() => this.accounts().filter((a) => a._id !== this.src()?.accountId));
 
@@ -123,6 +148,15 @@ export class TransactionDialog {
     });
   }
 
+  /** Campos del plan de cuotas para la API (solo compras con tarjeta). */
+  private planBody() {
+    const n = this.installmentsN();
+    if (n < 2) return { installments: 1 };
+    const rate = this.rateV();
+    const custom = rate !== null && rate !== undefined && String(rate) !== '';
+    return { installments: n, installmentInterest: this.withInterest(), ...(this.withInterest() && custom ? { installmentRateEA: Number(rate) } : {}) };
+  }
+
   /** Una cuenta de uso diario (banco, efectivo o billetera) con saldo. */
   private defaultAccount() {
     const accs = this.accounts();
@@ -154,12 +188,12 @@ export class TransactionDialog {
     this.saving.set(true);
     const ok = await this.notify.attempt(() => {
       const common = { date: dateToIso(v.date), description: v.description || undefined, notes: v.notes || undefined, tags };
-      if (this.data) return this.api.updateTransaction(this.data._id, { ...common, categoryId: v.categoryId || undefined, description: v.description });
+      if (this.data) return this.api.updateTransaction(this.data._id, { ...common, categoryId: v.categoryId || undefined, description: v.description, ...(this.data.cardId ? this.planBody() : {}) });
       const card = this.selectedCard();
       const src = this.src();
       const from = card ? { cardId: card._id } : { accountId: src!.accountId, ...(src!.pocketId ? { pocketId: src!.pocketId } : {}) };
       return this.api.createTransaction({
-        ...common, type: v.type, amount: Number(v.amount), ...from,
+        ...common, type: v.type, amount: Number(v.amount), ...from, ...(card ? this.planBody() : {}),
         ...(v.type === 'transfer' ? { toAccountId: v.toAccountId } : { categoryId: v.categoryId }),
       });
     }, this.editing ? 'tx.updated' : 'tx.saved');

@@ -11,3 +11,20 @@
 .bad {
   color: var(--expense);
 }
+
+// Compras a cuotas con tarjeta
+.toggle-cell {
+  align-self: center;
+}
+.plan-preview {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  font-size: 13px;
+  background: var(--mat-sys-surface-container);
+}
+.plan-preview b {
+  font-size: 14px;
+}
