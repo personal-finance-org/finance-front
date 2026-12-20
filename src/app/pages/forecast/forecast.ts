@@ -103,10 +103,9 @@ export class ForecastPage {
     }
   }
 
-  /** El mínimo, presupuesto o gasto frecuente cambió: pasa el valor nuevo al concepto. */
-  protected async syncAmount(item: ForecastItem) {
-    if (item.sourceAmount === null) return;
-    if (await this.notify.attempt(() => this.api.updateForecastItem(item._id, { amount: item.sourceAmount }), 'fc.updated')) this.refresh.bump();
+  /** Concepto manual con origen: vuelve a tomar el valor del origen cada mes. */
+  protected async useLive(item: ForecastItem) {
+    if (await this.notify.attempt(() => this.api.updateForecastItem(item._id, { manual: false }), 'fc.updated')) this.refresh.bump();
   }
 
   protected async remove(item: ForecastItem) {

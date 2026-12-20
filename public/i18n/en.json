@@ -721,7 +721,12 @@
     "once": "This month only",
     "paidOf": "Paid {{actual}} of {{amount}}",
     "receivedOf": "Received {{actual}} of {{amount}}",
-    "sourceChanged": "Source amount changed to {{value}} · update",
+    "sourceChanged": "Set by hand; the source says {{value}} · use automatic",
+    "liveTag": "Automatic",
+    "manualTag": "Manual value",
+    "manualToggle": "Set the value by hand",
+    "liveHint": "Updates each month from its source (budget, debt payment or recurring expense)",
+    "manualHint": "This value stays the same even if the source changes",
     "status": {
       "pending": "Pending",
       "partial": "Partial",

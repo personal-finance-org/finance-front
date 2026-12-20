@@ -721,7 +721,12 @@
     "once": "Só este mês",
     "paidOf": "Pago {{actual}} de {{amount}}",
     "receivedOf": "Recebido {{actual}} de {{amount}}",
-    "sourceChanged": "O valor da origem mudou para {{value}} · atualizar",
+    "sourceChanged": "Valor definido à mão; a origem diz {{value}} · usar automático",
+    "liveTag": "Automático",
+    "manualTag": "Valor manual",
+    "manualToggle": "Definir o valor à mão",
+    "liveHint": "Atualiza sozinho todo mês conforme a origem (orçamento, pagamento da dívida ou despesa recorrente)",
+    "manualHint": "Este valor não muda mesmo se a origem mudar",
     "status": {
       "pending": "Pendente",
       "partial": "Parcial",

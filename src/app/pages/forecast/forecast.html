@@ -213,12 +213,17 @@
                 <span class="note muted">{{ i.notes }}</span>
               }
               @if (i.sourceAmount !== null) {
-                <button type="button" class="link" (click)="syncAmount(i)">
+                <button type="button" class="link" (click)="useLive(i)">
                   {{ 'fc.sourceChanged' | translate: { value: (i.sourceAmount | money) } }}
                 </button>
               }
             </td>
-            <td class="muted">{{ (i.source ? 'fc.source.' + i.source : 'fc.source.manual') | translate }}</td>
+            <td class="muted">
+              {{ (i.source ? 'fc.source.' + i.source : 'fc.source.manual') | translate }}
+              @if (i.live || i.manual) {
+                <div><span class="chip" [class.ok]="i.live">{{ (i.live ? 'fc.liveTag' : 'fc.manualTag') | translate }}</span></div>
+              }
+            </td>
             <td class="muted">{{ i.category ? i.category.name : '—' }}</td>
             <td class="muted">{{ (i.fixed ? 'fc.fixed' : 'fc.once') | translate }}</td>
             <td class="n num strong">{{ i.amount | money }}</td>
