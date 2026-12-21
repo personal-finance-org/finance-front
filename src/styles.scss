@@ -15,6 +15,13 @@ html {
       density: -1,
     )
   );
+  // Tooltips del mismo tono que el tema (Material los pone invertidos: claros en modo oscuro).
+  @include mat.tooltip-overrides(
+    (
+      container-color: var(--mat-sys-surface-container-highest),
+      supporting-text-color: var(--mat-sys-on-surface),
+    )
+  );
   // Colores semánticos de finanzas
   --income: light-dark(#13795b, #5fdca8);
   --income-bg: light-dark(#e1f6ec, #12372b);

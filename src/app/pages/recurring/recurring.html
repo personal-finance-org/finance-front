@@ -11,15 +11,54 @@
 
   <section class="card summary">
     <mat-icon>event_repeat</mat-icon>
-    <div>
-      <span class="muted">{{ 'rec.monthlyCost' | translate }}</span><strong class="num">{{
-        monthlyTotal() | money
-      }}</strong>
+    <div class="total">
+      @if (selected(); as c) {
+        <span class="muted"
+          >{{ c.icon }} {{ c.name }} · {{ 'rec.paymentsCount' | translate: { count: c.count } }}</span
+        ><strong class="num">{{ c.monthly | money }}</strong>
+        @if (c.budget) {
+          <span class="chip" [class.ok]="c.percent! <= 80" [class.warn]="c.percent! > 80 && c.percent! <= 100" [class.bad]="c.percent! > 100">{{
+            'rec.ofBudget' | translate: { percent: c.percent, budget: (c.budget | money) }
+          }}</span>
+        }
+      } @else {
+        <span class="muted">{{ 'rec.monthlyCost' | translate }}</span><strong class="num">{{
+          monthlyTotal() | money
+        }}</strong>
+      }
     </div>
+    @if (byCategory().length > 1) {
+      <div class="cats" role="group" [attr.aria-label]="'rec.byCategory' | translate">
+        <button
+          type="button"
+          class="cat"
+          [class.on]="!filter()"
+          [attr.aria-pressed]="!filter()"
+          [attr.aria-label]="'rec.all' | translate"
+          [matTooltip]="'rec.all' | translate"
+          (click)="filter.set(null)"
+        >
+          <mat-icon>apps</mat-icon>
+        </button>
+        @for (c of byCategory(); track c.id) {
+          <button
+            type="button"
+            class="cat"
+            [class.on]="filter() === c.id"
+            [attr.aria-pressed]="filter() === c.id"
+            [attr.aria-label]="c.name"
+            [matTooltip]="c.name"
+            (click)="pick(c.id)"
+          >
+            {{ c.icon || c.name.charAt(0) }}
+          </button>
+        }
+      </div>
+    }
   </section>
 
   <div class="grid cols-3">
-    @for (r of items(); track r._id) {
+    @for (r of shown(); track r._id) {
       <article class="card item" [class.paused]="!r.active">
         <header>
           <div class="t">
