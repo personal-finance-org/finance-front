@@ -16,7 +16,7 @@ import { RecurringDialog } from '../recurring-dialog/recurring-dialog';
 import { PayRecurringDialog } from '../pay-recurring-dialog/pay-recurring-dialog';
 
 /** Cuántas veces al mes cae un pago según su frecuencia (igual que en el back). */
-const MONTHLY_FACTOR: Record<Frequency, number> = { weekly: 52 / 12, biweekly: 26 / 12, monthly: 1, yearly: 1 / 12 };
+const MONTHLY_FACTOR: Record<Frequency, number> = { weekly: 52 / 12, biweekly: 26 / 12, monthly: 1, bimonthly: 1 / 2, yearly: 1 / 12 };
 
 /** Lo que se va al mes en pagos frecuentes de una categoría, y qué parte de su presupuesto se lleva. */
 export interface RecurringByCategory {

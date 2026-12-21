@@ -7,6 +7,6 @@ describe('constants', () => {
   });
 
   it('define las frecuencias soportadas', () => {
-    expect([...FREQUENCIES]).toEqual(['weekly', 'biweekly', 'monthly', 'yearly']);
+    expect([...FREQUENCIES]).toEqual(['weekly', 'biweekly', 'monthly', 'bimonthly', 'yearly']);
   });
 });

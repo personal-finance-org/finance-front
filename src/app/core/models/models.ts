@@ -1,7 +1,7 @@
 export type TxType = 'income' | 'expense' | 'transfer';
 export type ExpenseKind = 'daily' | 'recurring' | 'debt_payment' | 'interest' | 'fee' | 'insurance';
 export type AccountType = 'cash' | 'bank' | 'savings' | 'wallet' | 'investment';
-export type Frequency = 'weekly' | 'biweekly' | 'monthly' | 'yearly';
+export type Frequency = 'weekly' | 'biweekly' | 'monthly' | 'bimonthly' | 'yearly';
 export type DebtType = 'credit_card' | 'credit_line' | 'loan' | 'mortgage' | 'vehicle' | 'personal' | 'store' | 'other';
 
 export interface User { id: string; email: string; name: string; language: 'es' | 'en' | 'pt-BR' | null; currency: string; theme: 'light' | 'dark' | 'system' | null; }

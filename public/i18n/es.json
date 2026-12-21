@@ -307,6 +307,7 @@
     "weekly": "Semanal",
     "biweekly": "Quincenal",
     "monthly": "Mensual",
+    "bimonthly": "Bimestral (cada 2 meses)",
     "yearly": "Anual"
   },
   "recStatus": {

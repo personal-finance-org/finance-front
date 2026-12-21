@@ -1,6 +1,6 @@
 // Listas de valores; los textos se traducen con las claves accountType.*, frequency.*, debtType.*, kind.*
 export const ACCOUNT_TYPES = ['cash', 'bank', 'savings', 'wallet', 'investment'] as const;
-export const FREQUENCIES = ['weekly', 'biweekly', 'monthly', 'yearly'] as const;
+export const FREQUENCIES = ['weekly', 'biweekly', 'monthly', 'bimonthly', 'yearly'] as const;
 export const DEBT_TYPES = ['credit_card', 'credit_line', 'loan', 'mortgage', 'vehicle', 'personal', 'store', 'other'] as const;
 
 export const ACCOUNT_ICONS: Record<string, string> = {
